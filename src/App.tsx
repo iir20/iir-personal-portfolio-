@@ -224,6 +224,7 @@ export default function App() {
   const [repos, setRepos] = useState<Repo[]>(fallbackRepos);
   const [repoState, setRepoState] = useState<"loading" | "live" | "fallback">("loading");
   const [selectedPhoto, setSelectedPhoto] = useState<(typeof gallery)[number] | null>(null);
+  const [mouse, setMouse] = useState({ x: 50, y: 20 });
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.25 });
   const heroY = useTransform(scrollYProgress, [0, 0.25], [0, 70]);
@@ -264,10 +265,14 @@ export default function App() {
   ] as const;
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#050816] text-slate-100">
+    <div className="relative min-h-screen overflow-x-clip bg-[#050816] text-slate-100" onMouseMove={(event) => setMouse({ x: (event.clientX / window.innerWidth) * 100, y: (event.clientY / window.innerHeight) * 100 })}>
       <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_15%_10%,rgba(34,211,238,0.16),transparent_32%),radial-gradient(circle_at_85%_20%,rgba(168,85,247,0.16),transparent_34%),radial-gradient(circle_at_50%_85%,rgba(16,185,129,0.10),transparent_36%)]" />
       <div className="pointer-events-none fixed inset-0 z-0 opacity-[0.13] [background-image:linear-gradient(rgba(255,255,255,0.16)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(circle_at_center,black,transparent_78%)]" />
       <motion.div className="fixed inset-x-0 top-0 z-[80] h-1 origin-left bg-gradient-to-r from-cyan-300 via-emerald-300 to-violet-400" style={{ scaleX: progress }} />
+      <div className="pointer-events-none fixed inset-0 z-0 transition-[background] duration-300" style={{ background: `radial-gradient(520px circle at ${mouse.x}% ${mouse.y}%, rgba(34,211,238,0.13), transparent 42%)` }} />
+      <div className="orb orb-one" />
+      <div className="orb orb-two" />
+      <div className="orb orb-three" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-cyan-300 focus:px-4 focus:py-2 focus:font-bold focus:text-slate-950"
