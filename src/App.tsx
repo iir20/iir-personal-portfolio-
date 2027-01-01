@@ -160,6 +160,14 @@ const gallery = [
   { src: photos.green, title: "Green portrait", note: "Calm, natural and confident", className: "aspect-square" },
   { src: photos.indoor, title: "Indoor mood", note: "Warm light and quiet focus", className: "aspect-[4/3]" },
   { src: photos.portrait, title: "Close portrait", note: "Personal, direct and unfiltered", className: "aspect-[3/4]" },
+  { src: photos.shop, title: "Shop colours", note: "Everyday market colour and texture", className: "aspect-[3/4]" },
+  { src: photos.alley, title: "Quiet alley", note: "Music, brick walls and a slower moment", className: "aspect-[3/4]" },
+  { src: photos.sunrise, title: "City sunrise", note: "First light between the buildings", className: "aspect-[3/4]" },
+  { src: photos.gardenSun, title: "Rooftop garden", note: "Sunlight, plants and city silhouettes", className: "aspect-[3/4]" },
+  { src: photos.ghost, title: "GHOST//WORKER", note: "Local AI assistant experiment on Android", className: "aspect-[1/3]" },
+  { src: photos.mono, title: "Monochrome", note: "Nothing Phone film-frame mood", className: "aspect-[3/4]" },
+  { src: photos.topdown, title: "Top-down frame", note: "A playful wide-angle perspective", className: "aspect-[4/3]" },
+  { src: photos.red, title: "Red light", note: "Warm colour and a relaxed portrait", className: "aspect-[4/3]" },
 ];
 
 type Repo = {
