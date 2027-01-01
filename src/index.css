@@ -41,3 +41,59 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+.marquee {
+  animation: marquee 26s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.orb {
+  position: fixed;
+  z-index: 0;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.42;
+  pointer-events: none;
+  animation: orbFloat 14s ease-in-out infinite alternate;
+}
+.orb-one { width: 340px; height: 340px; left: -120px; top: 12%; background: rgba(34,211,238,.42); }
+.orb-two { width: 420px; height: 420px; right: -170px; top: 38%; background: rgba(168,85,247,.36); animation-delay: -5s; }
+.orb-three { width: 300px; height: 300px; left: 38%; bottom: -140px; background: rgba(16,185,129,.30); animation-delay: -9s; }
+@keyframes orbFloat {
+  from { transform: translate3d(0,0,0) scale(1); }
+  to { transform: translate3d(70px,-55px,0) scale(1.16); }
+}
+
+.shine-button { position: relative; overflow: hidden; }
+.shine-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,.75) 48%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform .7s ease;
+}
+.shine-button:hover::after { transform: translateX(130%); }
+
+.tilt-card { transform-style: preserve-3d; }
+.tilt-card:hover { transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-8px); }
+
+.contact-glow { position: relative; overflow: hidden; }
+.contact-glow::before {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(from 0deg, transparent, rgba(34,211,238,.18), transparent, rgba(168,85,247,.18), transparent);
+  animation: contactSpin 12s linear infinite;
+  pointer-events: none;
+}
+.contact-glow > * { position: relative; }
+@keyframes contactSpin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .orb, .contact-glow::before { animation: none; }
+}

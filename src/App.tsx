@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
+import { photos } from "./data/photos";
 import {
   ArrowUpRight,
   Briefcase,
@@ -151,6 +153,23 @@ const timeline = [
   },
 ];
 
+const gallery = [
+  { src: photos.garden, title: "Garden light", note: "Plants, colour and everyday inspiration", className: "aspect-[4/3]" },
+  { src: photos.river, title: "River evening", note: "Bangladesh sky, water and open space", className: "aspect-[3/4]" },
+  { src: photos.rooftop, title: "Golden hour", note: "Rooftop light over the city", className: "aspect-square" },
+  { src: photos.green, title: "Green portrait", note: "Calm, natural and confident", className: "aspect-square" },
+  { src: photos.indoor, title: "Indoor mood", note: "Warm light and quiet focus", className: "aspect-[4/3]" },
+  { src: photos.portrait, title: "Close portrait", note: "Personal, direct and unfiltered", className: "aspect-[3/4]" },
+  { src: photos.shop, title: "Shop colours", note: "Everyday market colour and texture", className: "aspect-[3/4]" },
+  { src: photos.alley, title: "Quiet alley", note: "Music, brick walls and a slower moment", className: "aspect-[3/4]" },
+  { src: photos.sunrise, title: "City sunrise", note: "First light between the buildings", className: "aspect-[3/4]" },
+  { src: photos.gardenSun, title: "Rooftop garden", note: "Sunlight, plants and city silhouettes", className: "aspect-[3/4]" },
+  { src: photos.ghost, title: "GHOST//WORKER", note: "Local AI assistant experiment on Android", className: "aspect-[1/3]" },
+  { src: photos.mono, title: "Monochrome", note: "Nothing Phone film-frame mood", className: "aspect-[3/4]" },
+  { src: photos.topdown, title: "Top-down frame", note: "A playful wide-angle perspective", className: "aspect-[4/3]" },
+  { src: photos.red, title: "Red light", note: "Warm colour and a relaxed portrait", className: "aspect-[4/3]" },
+];
+
 type Repo = {
   id: number;
   name: string;
@@ -204,6 +223,12 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [repos, setRepos] = useState<Repo[]>(fallbackRepos);
   const [repoState, setRepoState] = useState<"loading" | "live" | "fallback">("loading");
+  const [selectedPhoto, setSelectedPhoto] = useState<(typeof gallery)[number] | null>(null);
+  const [mouse, setMouse] = useState({ x: 50, y: 20 });
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.25 });
+  const heroY = useTransform(scrollYProgress, [0, 0.25], [0, 70]);
+  const heroRotate = useTransform(scrollYProgress, [0, 0.25], [0, -2]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -234,12 +259,20 @@ export default function App() {
     ["Design", "#design"],
     ["Skills", "#skills"],
     ["Journey", "#journey"],
+    ["Gallery", "#gallery"],
     ["GitHub", "#github"],
     ["Contact", "#contact"],
   ] as const;
 
   return (
-    <div className="min-h-screen bg-[#050816] text-slate-100">
+    <div className="relative min-h-screen overflow-x-clip bg-[#050816] text-slate-100" onMouseMove={(event) => setMouse({ x: (event.clientX / window.innerWidth) * 100, y: (event.clientY / window.innerHeight) * 100 })}>
+      <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_15%_10%,rgba(34,211,238,0.16),transparent_32%),radial-gradient(circle_at_85%_20%,rgba(168,85,247,0.16),transparent_34%),radial-gradient(circle_at_50%_85%,rgba(16,185,129,0.10),transparent_36%)]" />
+      <div className="pointer-events-none fixed inset-0 z-0 opacity-[0.13] [background-image:linear-gradient(rgba(255,255,255,0.16)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(circle_at_center,black,transparent_78%)]" />
+      <motion.div className="fixed inset-x-0 top-0 z-[80] h-1 origin-left bg-gradient-to-r from-cyan-300 via-emerald-300 to-violet-400" style={{ scaleX: progress }} />
+      <div className="pointer-events-none fixed inset-0 z-0 transition-[background] duration-300" style={{ background: `radial-gradient(520px circle at ${mouse.x}% ${mouse.y}%, rgba(34,211,238,0.13), transparent 42%)` }} />
+      <div className="orb orb-one" />
+      <div className="orb orb-two" />
+      <div className="orb orb-three" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-cyan-300 focus:px-4 focus:py-2 focus:font-bold focus:text-slate-950"
@@ -303,7 +336,7 @@ export default function App() {
         ) : null}
       </header>
 
-      <main id="main">
+      <main id="main" className="relative z-10">
         <section id="top" className="relative overflow-hidden px-4 pb-20 pt-32 sm:px-6 lg:px-8 lg:pb-28 lg:pt-40">
           <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-cyan-500/20 blur-3xl" />
           <div className="pointer-events-none absolute -right-32 top-40 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
@@ -313,7 +346,7 @@ export default function App() {
                 <span className="h-2 w-2 rounded-full bg-emerald-300" />
                 Open to graphic, packaging & digital design opportunities
               </div>
-              <h1 className="mt-6 max-w-4xl text-5xl font-black leading-[0.98] tracking-tight text-white sm:text-6xl lg:text-7xl">
+              <h1 className="mt-6 max-w-4xl bg-gradient-to-br from-white via-cyan-100 to-violet-200 bg-clip-text text-5xl text-transparent font-black leading-[0.98] tracking-tight text-white sm:text-6xl lg:text-7xl">
                 Design that helps local ideas look ready for the real world.
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
@@ -357,13 +390,19 @@ export default function App() {
 
             <div className="relative">
               <div className="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-2xl shadow-cyan-950/40 backdrop-blur">
-                <div className="rounded-[1.5rem] bg-gradient-to-br from-cyan-300 via-sky-500 to-violet-600 p-6 text-slate-950">
-                  <p className="text-sm font-bold uppercase tracking-[0.24em]">Portfolio focus</p>
-                  <p className="mt-8 text-5xl font-black leading-none">IR</p>
-                  <p className="mt-4 max-w-sm text-xl font-bold leading-snug">
-                    Branding · Packaging · Social Design · Digital Products
-                  </p>
-                </div>
+                <motion.div style={{ y: heroY, rotate: heroRotate }} className="relative">
+                  <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-cyan-300/40 via-emerald-300/20 to-violet-500/40 blur-2xl" />
+                  <div className="relative overflow-hidden rounded-[1.5rem] border border-white/20">
+                    <img src={photos.garden} alt="Ismail Ibna Ratul beside hanging plants in warm sunlight" className="aspect-[4/3] w-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-5">
+                      <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200">Portfolio focus</p>
+                      <p className="mt-2 text-xl font-black leading-snug text-white">Branding · Packaging · Social Design · Digital Products</p>
+                    </div>
+                  </div>
+                  <motion.img src={photos.rooftop} alt="Ismail Ibna Ratul at golden hour" className="absolute -bottom-8 -left-4 hidden w-32 rotate-[-6deg] rounded-2xl border-4 border-[#0b1024] object-cover shadow-2xl sm:block" animate={{ y: [0, -10, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} />
+                  <motion.img src={photos.green} alt="Ismail Ibna Ratul portrait with green background" className="absolute -right-3 -top-6 hidden w-28 rotate-[6deg] rounded-2xl border-4 border-[#0b1024] object-cover shadow-2xl sm:block" animate={{ y: [0, 10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} />
+                </motion.div>
                 <div className="grid gap-3 pt-5 sm:grid-cols-3">
                   {["Illustrator", "Photoshop", "Packaging"].map((item) => (
                     <div key={item} className="rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-center font-bold text-white">
@@ -380,6 +419,16 @@ export default function App() {
           </div>
         </section>
 
+        <div className="relative z-10 overflow-hidden border-y border-white/10 bg-white/[0.035] py-4">
+          <div className="marquee flex w-max gap-8 whitespace-nowrap text-sm font-black uppercase tracking-[0.28em] text-slate-300">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <span key={i} className="flex gap-8">
+                <span>Graphic Design</span><span className="text-cyan-300">✦</span><span>Packaging</span><span className="text-emerald-300">✦</span><span>Branding</span><span className="text-violet-300">✦</span><span>Social Media</span><span className="text-cyan-300">✦</span><span>Digital Products</span><span className="text-emerald-300">✦</span><span>Bangla UI</span><span className="text-violet-300">✦</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
         <section id="work" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <SectionHeading
@@ -391,8 +440,12 @@ export default function App() {
               {projects.map((project) => {
                 const Icon = project.icon;
                 return (
-                  <article
+                  <motion.article
                     key={project.title}
+                    initial={{ opacity: 0, y: 36 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-80px" }}
+                    transition={{ duration: 0.55, ease: "easeOut" }}
                     className="group rounded-[1.75rem] border border-white/10 bg-white/[0.045] p-6 transition hover:-translate-y-1 hover:border-cyan-300/40 hover:bg-white/[0.07]"
                   >
                     <div className="flex items-start justify-between gap-4">
@@ -421,7 +474,7 @@ export default function App() {
                     >
                       {project.cta} <ExternalLink size={16} />
                     </a>
-                  </article>
+                  </motion.article>
                 );
               })}
             </div>
@@ -496,6 +549,24 @@ export default function App() {
                   </article>
                 );
               })}
+            </div>
+          </div>
+        </section>
+
+        <section id="gallery" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <SectionHeading eyebrow="Photo gallery" title="The person behind the pixels" text="Garden light, river evenings, rooftop gold and quiet indoor moments — the colours and places that feed the design work." />
+            <div className="mt-10 columns-1 gap-5 sm:columns-2 lg:columns-3">
+              {gallery.map((photo, index) => (
+                <motion.button key={photo.title} type="button" onClick={() => setSelectedPhoto(photo)} initial={{ opacity: 0, y: 34, rotate: index % 2 ? 1.2 : -1.2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.55, delay: (index % 3) * 0.08 }} className="group relative mb-5 block w-full overflow-hidden rounded-[1.6rem] border border-white/10 bg-white/[0.04] text-left shadow-2xl shadow-black/30">
+                  <img src={photo.src} alt={photo.title} loading="lazy" className={`${photo.className} w-full object-cover transition duration-700 group-hover:scale-110 group-hover:rotate-1`} />
+                  <span className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/10 to-transparent opacity-80 transition group-hover:opacity-100" />
+                  <span className="absolute bottom-0 left-0 right-0 translate-y-2 p-5 transition duration-500 group-hover:translate-y-0">
+                    <span className="block text-lg font-black text-white">{photo.title}</span>
+                    <span className="mt-1 block text-sm text-slate-300">{photo.note}</span>
+                  </span>
+                </motion.button>
+              ))}
             </div>
           </div>
         </section>
@@ -587,7 +658,21 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 px-4 py-8 sm:px-6 lg:px-8">
+      <AnimatePresence>
+        {selectedPhoto ? (
+          <motion.div className="fixed inset-0 z-[90] grid place-items-center bg-slate-950/90 p-4 backdrop-blur-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedPhoto(null)}>
+            <motion.figure initial={{ scale: 0.92, y: 24 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 16 }} transition={{ type: "spring", stiffness: 180, damping: 22 }} className="max-h-[92vh] max-w-4xl overflow-hidden rounded-[1.8rem] border border-white/15 bg-slate-900 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+              <img src={selectedPhoto.src} alt={selectedPhoto.title} className="max-h-[78vh] w-full object-contain" />
+              <figcaption className="flex items-center justify-between gap-4 p-5">
+                <span><span className="block font-black text-white">{selectedPhoto.title}</span><span className="text-sm text-slate-400">{selectedPhoto.note}</span></span>
+                <button type="button" onClick={() => setSelectedPhoto(null)} className="rounded-full bg-white px-4 py-2 font-bold text-slate-950">Close</button>
+              </figcaption>
+            </motion.figure>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      <footer className="relative z-10 border-t border-white/10 px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-sm text-slate-400">
           <p>© {year} Ismail Ibna Ratul. Built with React, Vite and Tailwind CSS.</p>
           <div className="flex gap-5">
