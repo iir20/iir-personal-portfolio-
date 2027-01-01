@@ -1,17 +1,16 @@
-name: CI/CD Production Build & GitHub Pages Deploy
+name: Build and Deploy Portfolio
 
 on:
   push:
-    branches: [ "master", "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
-# Cancel duplicate workflows in progress
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -21,42 +20,31 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    name: Build, Audit & Publish
+    name: Build and Publish
     steps:
-      - name: 🔍 Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 🟢 Setup Node.js Runtime
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: "20"
+          cache: npm
 
-      - name: 📦 Restore & Install Dependencies
+      - name: Install dependencies
         run: npm ci || npm install --legacy-peer-deps
 
-      - name: 🛠️ Run TypeScript Validation Check
+      - name: TypeScript check
         run: npm run lint
 
-      - name: 🏗️ Compile & Bundle Production Build
+      - name: Build production site
         run: npm run build
         env:
           NODE_ENV: production
 
-      - name: 🗺️ Generate Dynamic Sitemap & SEO Index
-        id: sitemap
+      - name: Generate sitemap
         run: |
-          if [ -f "./public/CNAME" ]; then
-            CUSTOM_DOMAIN=$(cat ./public/CNAME | xargs)
-            SITE_URL="https://${CUSTOM_DOMAIN}/"
-            echo "Detected custom CNAME domain: ${CUSTOM_DOMAIN}"
-          else
-            REPO_NAME="${{ github.event.repository.name }}"
-            OWNER_NAME="${{ github.repository_owner }}"
-            SITE_URL="https://${OWNER_NAME}.github.io/${REPO_NAME}/"
-          fi
-          echo "site_url=${SITE_URL}" >> $GITHUB_OUTPUT
-          echo "Generating sitemap for site URL: ${SITE_URL}"
+          SITE_URL="https://ratul.is-a.dev/"
           mkdir -p ./dist
           cat <<EOF > ./dist/sitemap.xml
           <?xml version="1.0" encoding="UTF-8"?>
@@ -64,92 +52,26 @@ jobs:
             <url>
               <loc>${SITE_URL}</loc>
               <lastmod>$(date +%Y-%m-%d)</lastmod>
-              <changefreq>weekly</changefreq>
-              <priority>1.0</priority>
-            </url>
-            <url>
-              <loc>${SITE_URL}admin-deck</loc>
-              <lastmod>$(date +%Y-%m-%d)</lastmod>
               <changefreq>monthly</changefreq>
-              <priority>0.5</priority>
+              <priority>1.0</priority>
             </url>
           </urlset>
           EOF
-          echo "✅ Sitemap.xml generated successfully inside production bundle!"
 
-          if [ -f "./dist/robots.txt" ]; then
-            echo "Optimizing robots.txt for site URL: ${SITE_URL}"
-            CLEAN_HOST=$(echo "${SITE_URL}" | sed -e 's|^[^/]*//||' -e 's|/$||')
-            sed -i "s|Host:.*|Host: ${CLEAN_HOST}|g" ./dist/robots.txt
-            sed -i "s|Sitemap:.*|Sitemap: ${SITE_URL}sitemap.xml|g" ./dist/robots.txt
-            echo "✅ robots.txt successfully updated!"
-          fi
-
-      - name: ⚙️ Verify Build Output Integrity
+      - name: Verify build output
         run: |
-          if [ ! -f "./dist/index.html" ]; then
-            echo "❌ BUILD FAILURE: index.html was not generated!"
-            exit 1
-          fi
-          if [ ! -s "./dist/index.html" ]; then
-            echo "❌ BUILD FAILURE: index.html is empty!"
-            exit 1
-          fi
-          echo "✅ Build verified successfully! index.html is healthy (size: $(wc -c < ./dist/index.html) bytes)"
+          test -s ./dist/index.html
+          test -s ./dist/robots.txt
+          test -s ./dist/sitemap.xml
 
-      - name: 📦 Optimize Static Assets for Host CDN
-        run: |
-          echo "=================================================="
-          echo "OPTIMIZING STATIC ASSET ALLOCATIONS"
-          echo "=================================================="
-          echo "• Target Build Folder size: $(du -sh ./dist | cut -f1)"
-          echo "• Compiling asset counts..."
-          find ./dist -type f | wc -l | xargs -I {} echo "• Total Compiled Files: {}"
-          echo "✅ Asset validation checks complete!"
-
-      - name: ⚙️ Setup GitHub Pages Configuration
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: 📤 Upload Static Assets Artifact
+      - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          path: ./dist
 
-      - name: 🚀 Deploy to GitHub Pages
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: 📦 Zip Build Artifacts for Release
-        run: |
-          zip -r ratul-portfolio-deploy.zip dist/
-
-      - name: 🚀 Create GitHub Release with Auto-Release Link
-        id: create_release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: "Cyberspace OS Release v1.0.${{ github.run_number }}"
-          body: |
-            # 🌐 Cyberspace OS Digital Portfolio Released!
-
-            All cores balanced. The deployment pipeline has compiled, optimized, and deployed the latest revision successfully.
-
-            ---
-
-            ### 🔗 Live Interactive Link
-            🚀 **Live Site URL**: [${{ steps.sitemap.outputs.site_url }}](${{ steps.sitemap.outputs.site_url }})
-
-            ---
-
-            ### 🛠️ Release Highlights
-            - **Automated Compilation**: Compiled and audited dynamically using Vite & TypeScript.
-            - **Search Engine Optimization**: Interactive sitemap indexes registered dynamically for `${{ steps.sitemap.outputs.site_url }}`.
-            - **Immutable Bundle Packaging**: The optimized client bundle is pre-compressed and attached as a release binary below.
-
-            *Created and signed automatically by the CI/CD Release Engine.*
-          draft: false
-          prerelease: false
-          files: |
-            ratul-portfolio-deploy.zip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
