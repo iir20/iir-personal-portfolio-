@@ -395,12 +395,12 @@ export default function App() {
                   <div className="relative overflow-hidden rounded-[1.5rem] border border-white/20">
                     <img src={photos.garden} alt="Ismail Ibna Ratul beside hanging plants in warm sunlight" className="aspect-[4/3] w-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-5">
+                    <div className="absolute bottom-0 left-0 right-0 p-5 sm:pl-24">
                       <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200">Portfolio focus</p>
                       <p className="mt-2 text-xl font-black leading-snug text-white">Branding · Packaging · Social Design · Digital Products</p>
                     </div>
                   </div>
-                  <motion.img src={photos.rooftop} alt="Ismail Ibna Ratul at golden hour" className="absolute -bottom-8 -left-4 hidden w-32 rotate-[-6deg] rounded-2xl border-4 border-[#0b1024] object-cover shadow-2xl sm:block" animate={{ y: [0, -10, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} />
+                  <motion.img src={photos.rooftop} alt="Ismail Ibna Ratul at golden hour" className="absolute -bottom-12 -left-10 hidden w-28 rotate-[-6deg] rounded-2xl border-4 border-[#0b1024] object-cover shadow-2xl sm:block" animate={{ y: [0, -10, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} />
                   <motion.img src={photos.green} alt="Ismail Ibna Ratul portrait with green background" className="absolute -right-3 -top-6 hidden w-28 rotate-[6deg] rounded-2xl border-4 border-[#0b1024] object-cover shadow-2xl sm:block" animate={{ y: [0, 10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} />
                 </motion.div>
                 <div className="grid gap-3 pt-5 sm:grid-cols-3">
