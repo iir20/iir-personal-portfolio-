@@ -9,7 +9,11 @@
       content="Portfolio of Ismail Ibna Ratul, a graphic designer and digital product builder from Savar, Bangladesh, focused on branding, product packaging, social media design and web/app projects."
     />
     <link rel="canonical" href="https://ratul.is-a.dev/" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="geo.region" content="BD-13" />
+    <meta name="geo.placename" content="Savar, Dhaka, Bangladesh" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="bn_BD" />
     <meta name="author" content="Ismail Ibna Ratul" />
     <meta name="theme-color" content="#050816" />
 
@@ -21,7 +25,7 @@
       content="Branding, product packaging, social media design and practical digital products from Savar, Bangladesh."
     />
     <meta property="og:url" content="https://ratul.is-a.dev/" />
-    <meta property="og:image" content="https://ratul.is-a.dev/icon-512.png" />
+    <meta property="og:image" content="https://ratul.is-a.dev/favicon.svg" />
 
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Ismail Ibna Ratul — Graphic Designer & Digital Product Builder" />
@@ -29,41 +33,107 @@
       name="twitter:description"
       content="Branding, product packaging, social media design and practical digital products from Savar, Bangladesh."
     />
-    <meta name="twitter:image" content="https://ratul.is-a.dev/icon-512.png" />
+    <meta name="twitter:image" content="https://ratul.is-a.dev/favicon.svg" />
 
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Ismail Ibna Ratul",
-        "url": "https://ratul.is-a.dev/",
-        "jobTitle": "Graphic Designer & Digital Product Builder",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Savar",
-          "addressRegion": "Dhaka",
-          "addressCountry": "BD"
-        },
-        "sameAs": [
-          "https://github.com/iir20",
-          "https://github.com/iibnaratul",
-          "https://www.linkedin.com/in/ismail-ibna-ratul/"
-        ],
-        "knowsAbout": [
-          "Graphic Design",
-          "Product Packaging Design",
-          "Adobe Illustrator",
-          "Adobe Photoshop",
-          "Branding",
-          "Social Media Design",
-          "Web and App Projects"
-        ]
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://ratul.is-a.dev/#website",
+      "url": "https://ratul.is-a.dev/",
+      "name": "Ismail Ibna Ratul",
+      "inLanguage": [
+        "en",
+        "bn"
+      ],
+      "publisher": {
+        "@id": "https://ratul.is-a.dev/#person"
       }
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://ratul.is-a.dev/#profile",
+      "url": "https://ratul.is-a.dev/",
+      "name": "Ismail Ibna Ratul — Graphic Designer & Digital Product Builder",
+      "isPartOf": {
+        "@id": "https://ratul.is-a.dev/#website"
+      },
+      "about": {
+        "@id": "https://ratul.is-a.dev/#person"
+      },
+      "dateModified": "2027-01-02"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://ratul.is-a.dev/#person",
+      "name": "Ismail Ibna Ratul",
+      "alternateName": "ইসমাইল ইবনে রাতুল",
+      "url": "https://ratul.is-a.dev/",
+      "image": "https://ratul.is-a.dev/favicon.svg",
+      "jobTitle": "Graphic Designer & Digital Product Builder",
+      "description": "Graphic designer and digital product builder from Savar, Bangladesh. Creator of KothaKey offline Bangla voice keyboard.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Savar",
+        "addressRegion": "Dhaka",
+        "addressCountry": "BD"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Savar Government College"
+      },
+      "knowsLanguage": [
+        "bn",
+        "en"
+      ],
+      "sameAs": [
+        "https://github.com/iir20",
+        "https://github.com/iibnaratul",
+        "https://www.linkedin.com/in/ismail-ibna-ratul/",
+        "https://www.facebook.com/iibnaratul",
+        "https://www.instagram.com/iibne_ratul",
+        "https://www.threads.net/@iibne_ratul",
+        "https://www.youtube.com/@IsmailIbnaRatul"
+      ],
+      "knowsAbout": [
+        "Graphic Design",
+        "Product Packaging Design",
+        "Adobe Illustrator",
+        "Adobe Photoshop",
+        "Branding",
+        "Logo Design",
+        "Social Media Design",
+        "UI Design",
+        "Android App Development",
+        "Offline AI"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "KothaKey",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Android",
+      "url": "https://iir20.github.io/KOTHA-KYE-/",
+      "downloadUrl": "https://github.com/iir20/KOTHA-KYE-/releases/tag/v0.2.0",
+      "author": {
+        "@id": "https://ratul.is-a.dev/#person"
+      },
+      "description": "Offline Bangla voice keyboard. কথা বলো, লেখা হোক.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "BDT"
+      }
+    }
+  ]
+}
     </script>
       <meta name="keywords" content="Ismail Ibna Ratul, graphic designer Bangladesh, packaging designer, Adobe Illustrator, Adobe Photoshop, branding, social media design, digital product builder" />
     <link rel="alternate" hreflang="en" href="https://ratul.is-a.dev/" />
