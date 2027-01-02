@@ -1051,7 +1051,7 @@ export default function App() {
           <motion.div className="fixed inset-0 z-[95] grid place-items-center overflow-y-auto bg-slate-950/92 p-4 backdrop-blur-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedRepo(null)}>
             <motion.article initial={{ opacity: 0, y: 36, rotateX: -10, scale: 0.96 }} animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.97 }} transition={{ type: "spring", stiffness: 170, damping: 22 }} className="w-full max-w-2xl overflow-hidden rounded-[2rem] border border-cyan-300/25 bg-[#070b1d] shadow-2xl shadow-cyan-950/50" onClick={(event) => event.stopPropagation()}>
               <div className="relative overflow-hidden bg-[radial-gradient(circle_at_20%_0%,rgba(34,211,238,0.42),transparent_42%),radial-gradient(circle_at_90%_20%,rgba(168,85,247,0.4),transparent_44%),linear-gradient(135deg,#0b1024,#111827)] p-7 sm:p-9">
-                <div className="pointer-events-none absolute -right-4 top-2 select-none text-8xl font-black text-white/[0.06]">3D</div>
+                <div className="pointer-events-none absolute right-5 top-5 select-none text-6xl font-black text-white/[0.06]">3D</div>
                 <p className="relative text-xs font-black uppercase tracking-[0.24em] text-cyan-200">@{selectedRepo.owner?.login || "iir20"} · Public repository</p>
                 <h3 className="relative mt-3 break-words text-3xl font-black text-white sm:text-5xl">{selectedRepo.name}</h3>
                 <p className="relative mt-4 max-w-xl leading-7 text-slate-300">{selectedRepo.description || "Public project repository — explore the code, commits and project history on GitHub."}</p>
