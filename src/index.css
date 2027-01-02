@@ -186,3 +186,7 @@ a:hover,button:hover{transform:translateY(-1px)}
 .light-mode input,.light-mode select,.light-mode textarea{background:rgba(255,255,255,.92)!important;color:#0f172a!important;border-color:rgba(15,23,42,.16)!important}
 .light-mode .cursor-aura,.light-mode .cursor-cross{display:none}
 @media (prefers-reduced-motion: reduce){.preloader-swatches span{animation:none}.cursor-cross{display:none}}
+
+.hire-me-button{position:fixed!important;right:20px!important;bottom:20px!important;z-index:90!important;opacity:1!important;visibility:visible!important;transform:none!important}
+.hire-me-button:hover{transform:scale(1.05)!important}
+.light-mode .availability-pill{background:#064e3b!important;color:#ecfdf5!important;border-color:#047857!important}
