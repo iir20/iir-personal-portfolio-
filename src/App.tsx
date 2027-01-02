@@ -524,7 +524,7 @@ export default function App() {
 
   const t = language === "bn"
     ? { work: "কাজ", design: "ডিজাইন", skills: "স্কিল", journey: "যাত্রা", gallery: "গ্যালারি", contact: "যোগাযোগ", hero: "স্থানীয় আইডিয়াকে বাস্তবের জন্য প্রস্তুত দেখানো ডিজাইন।", viewWork: "কাজ দেখুন", hire: "Hire Me" }
-    : { work: "Work", design: "Design", skills: "Skills", journey: "Journey", gallery: "Gallery", contact: "Contact", hero: "{t.hero}", viewWork: "View selected work", hire: "Hire Me" };
+    : { work: "Work", design: "Design", skills: "Skills", journey: "Journey", gallery: "Gallery", contact: "Contact", hero: "Design that helps local ideas look ready for the real world.", viewWork: "View selected work", hire: "Hire Me" };
 
   const repoLanguages = useMemo(
     () => Array.from(new Set(repos.map((repo) => repo.language).filter(Boolean) as string[])).sort(),
@@ -596,7 +596,7 @@ export default function App() {
           </motion.div>
         ) : null}
       </AnimatePresence>
-      <a href="#contact" className="shine-button fixed bottom-5 right-5 z-[70] rounded-full bg-gradient-to-r from-cyan-300 to-emerald-300 px-5 py-3 font-black text-slate-950 shadow-2xl shadow-cyan-950/50 transition hover:scale-105">{t.hire}</a>
+      <a href="#contact" className="hire-me-button shine-button fixed bottom-5 right-5 z-[90] rounded-full bg-gradient-to-r from-cyan-300 to-emerald-300 px-5 py-3 font-black text-slate-950 shadow-2xl shadow-cyan-950/50 transition hover:scale-105">{t.hire}</a>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-cyan-300 focus:px-4 focus:py-2 focus:font-bold focus:text-slate-950"
@@ -669,7 +669,7 @@ export default function App() {
           <div className="pointer-events-none absolute -right-32 top-40 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1.5 text-sm font-semibold text-emerald-200">
+              <div className="availability-pill inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1.5 text-sm font-semibold text-emerald-200">
                 <span className="h-2 w-2 rounded-full bg-emerald-300" />
                 Open to graphic, packaging & digital design opportunities
               </div>
