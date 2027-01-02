@@ -65,13 +65,13 @@ const projects = [
   {
     title: "KothaKey",
     category: "Android · Offline AI",
-    status: "In development",
+    status: "Live · v0.2.0",
     icon: Keyboard,
     description:
-      "An offline Bangla voice keyboard concept using Telegram TinyASR, designed for Bangla, Banglish and everyday phone typing without sending voice to the cloud.",
+      "Offline Bangla voice keyboard using Telegram TinyASR — speak Bangla, get Bangla text, no internet, no cloud. Fluent Banglish typing, emoji, symbols and image clipboard included.",
     tags: ["Kotlin", "TinyASR", "Bangla", "Accessibility"],
-    href: links.github,
-    cta: "GitHub profile",
+    href: "https://iir20.github.io/KOTHA-KYE-/",
+    cta: "Watch & download",
   },
   {
     title: "STRANGER//LINK",
@@ -180,7 +180,7 @@ const gallery = [
 ];
 
 const featuredProjects = [
-  { title: "KothaKey", type: "Android · Offline Bangla AI", status: "In development", image: photos.ghost, text: "Offline Bangla voice keyboard using TinyASR, built for Bangla/Banglish typing without sending voice to the cloud.", points: ["TinyASR Bengali model", "Privacy-first offline design", "Keyboard + clipboard + emoji UX"], href: "https://github.com/iir20/KOTHA-KYE-" },
+  { title: "KothaKey", type: "Android · Offline Bangla AI", status: "Live · v0.2.0 APK", image: photos.ghost, text: "Offline Bangla voice keyboard using TinyASR — কথা বলো, লেখা হোক. Live landing page with brand film and downloadable APK, zero INTERNET permission.", points: ["TinyASR Bengali model, 100% on-device", "Fluent Banglish → Bangla typing", "Landing page + GitHub Release v0.2.0"], href: "https://iir20.github.io/KOTHA-KYE-/" },
   { title: "STRANGER//LINK", type: "Web App · Anonymous Chat", status: "Live prototype", image: photos.red, text: "Account-free anonymous chat with matchmaking and a lightweight social layer for quick, privacy-conscious entry.", points: ["WebSocket matchmaking", "PWA experience", "Bangla-first interface"], href: links.stranger },
   { title: "AMAR DOKAN POS", type: "Business Software", status: "Project", image: photos.shop, text: "Phone-friendly point-of-sale concept for small Bangladeshi shops: sales, inventory, dues and daily records.", points: ["Small-business workflow", "Inventory + dues", "Bangla usability"], href: "https://github.com/iir20/amar-dokan-pos-system" },
   { title: "GHOST//WORKER", type: "Android · Local AI", status: "Experiment", image: photos.ghost, text: "Local Android AI assistant experiment with memory, file actions and automation flows.", points: ["On-device AI direction", "File actions", "Automation experiments"], href: "https://github.com/iir20/ghost-worker2.0" },
