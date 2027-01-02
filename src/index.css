@@ -161,3 +161,28 @@ body {
   .tilt-card:hover{transform:none}
   .cursor-aura{display:none}
 }
+
+/* All-improvements layer */
+.cursor-cross{position:fixed;z-index:1;pointer-events:none;opacity:.16;background:linear-gradient(90deg,transparent,rgba(103,232,249,.8),transparent)}
+.cursor-cross-x{left:0;right:0;height:1px}
+.cursor-cross-y{top:0;bottom:0;width:1px;background:linear-gradient(transparent,rgba(103,232,249,.8),transparent)}
+.preloader-swatches{display:flex;justify-content:center;gap:10px}
+.preloader-swatches span{width:34px;height:52px;border-radius:8px;animation:swatchScatter .9s ease-in-out infinite alternate;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.preloader-swatches span:nth-child(1){background:#22d3ee;transform:rotate(-12deg)}
+.preloader-swatches span:nth-child(2){background:#34d399;animation-delay:.12s}
+.preloader-swatches span:nth-child(3){background:#facc15;animation-delay:.24s}
+.preloader-swatches span:nth-child(4){background:#a78bfa;transform:rotate(12deg);animation-delay:.36s}
+@keyframes swatchScatter{from{translate:0 8px;rotate:-4deg}to{translate:0 -12px;rotate:5deg}}
+a,button{transition-property:transform,background-color,border-color,color,opacity,box-shadow}
+a:hover,button:hover{transform:translateY(-1px)}
+.tilt-card:hover{transform:perspective(1000px) rotateX(3deg) rotateY(-4deg) translateY(-8px) translateZ(10px)}
+.light-mode{background:#eef6ff!important;color:#0f172a!important}
+.light-mode main section{background-color:rgba(255,255,255,.72)}
+.light-mode h1,.light-mode h2,.light-mode h3,.light-mode .text-white{color:#0f172a!important}
+.light-mode .text-slate-100,.light-mode .text-slate-200,.light-mode .text-slate-300{color:#334155!important}
+.light-mode .text-slate-400,.light-mode .text-slate-500{color:#64748b!important}
+.light-mode header{background:rgba(255,255,255,.88)!important;border-color:rgba(15,23,42,.1)!important}
+.light-mode article,.light-mode .tilt-card{background-color:rgba(255,255,255,.82)!important;border-color:rgba(15,23,42,.12)!important}
+.light-mode input,.light-mode select,.light-mode textarea{background:rgba(255,255,255,.92)!important;color:#0f172a!important;border-color:rgba(15,23,42,.16)!important}
+.light-mode .cursor-aura,.light-mode .cursor-cross{display:none}
+@media (prefers-reduced-motion: reduce){.preloader-swatches span{animation:none}.cursor-cross{display:none}}

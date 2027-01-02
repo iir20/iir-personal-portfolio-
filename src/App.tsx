@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
 import { photos } from "./data/photos";
+import { cvPdfBase64 } from "./data/cv";
 import {
   ArrowUpRight,
   Box,
   Briefcase,
   CheckCircle2,
   Code2,
+  Download,
   ExternalLink,
   Eye,
   Gamepad2,
@@ -20,6 +22,7 @@ import {
   MapPin,
   Megaphone,
   Menu,
+  Moon,
   MessageCircle,
   Package,
   Palette,
@@ -28,6 +31,7 @@ import {
   Smartphone,
   Sparkles,
   Star,
+  Sun,
   Store,
   X,
 } from "lucide-react";
@@ -159,21 +163,60 @@ const timeline = [
 ];
 
 const gallery = [
-  { src: photos.garden, title: "Garden light", note: "Plants, colour and everyday inspiration", className: "aspect-[4/3]" },
-  { src: photos.river, title: "River evening", note: "Bangladesh sky, water and open space", className: "aspect-[3/4]" },
-  { src: photos.rooftop, title: "Golden hour", note: "Rooftop light over the city", className: "aspect-square" },
-  { src: photos.green, title: "Green portrait", note: "Calm, natural and confident", className: "aspect-square" },
-  { src: photos.indoor, title: "Indoor mood", note: "Warm light and quiet focus", className: "aspect-[4/3]" },
-  { src: photos.portrait, title: "Close portrait", note: "Personal, direct and unfiltered", className: "aspect-[3/4]" },
-  { src: photos.shop, title: "Shop colours", note: "Everyday market colour and texture", className: "aspect-[3/4]" },
-  { src: photos.alley, title: "Quiet alley", note: "Music, brick walls and a slower moment", className: "aspect-[3/4]" },
-  { src: photos.sunrise, title: "City sunrise", note: "First light between the buildings", className: "aspect-[3/4]" },
-  { src: photos.gardenSun, title: "Rooftop garden", note: "Sunlight, plants and city silhouettes", className: "aspect-[3/4]" },
-  { src: photos.ghost, title: "GHOST//WORKER", note: "Local AI assistant experiment on Android", className: "aspect-[1/3]" },
-  { src: photos.mono, title: "Monochrome", note: "Nothing Phone film-frame mood", className: "aspect-[3/4]" },
-  { src: photos.topdown, title: "Top-down frame", note: "A playful wide-angle perspective", className: "aspect-[4/3]" },
-  { src: photos.red, title: "Red light", note: "Warm colour and a relaxed portrait", className: "aspect-[4/3]" },
+  { src: photos.garden, title: "Garden light", category: "Nature", note: "Plants, colour and everyday inspiration", className: "aspect-[4/3]" },
+  { src: photos.river, title: "River evening", category: "Nature", note: "Bangladesh sky, water and open space", className: "aspect-[3/4]" },
+  { src: photos.rooftop, title: "Golden hour", category: "City", note: "Rooftop light over the city", className: "aspect-square" },
+  { src: photos.green, title: "Green portrait", category: "Portrait", note: "Calm, natural and confident", className: "aspect-square" },
+  { src: photos.indoor, title: "Indoor mood", category: "Portrait", note: "Warm light and quiet focus", className: "aspect-[4/3]" },
+  { src: photos.portrait, title: "Close portrait", category: "Portrait", note: "Personal, direct and unfiltered", className: "aspect-[3/4]" },
+  { src: photos.shop, title: "Shop colours", category: "City", note: "Everyday market colour and texture", className: "aspect-[3/4]" },
+  { src: photos.alley, title: "Quiet alley", category: "City", note: "Music, brick walls and a slower moment", className: "aspect-[3/4]" },
+  { src: photos.sunrise, title: "City sunrise", category: "City", note: "First light between the buildings", className: "aspect-[3/4]" },
+  { src: photos.gardenSun, title: "Rooftop garden", category: "Nature", note: "Sunlight, plants and city silhouettes", className: "aspect-[3/4]" },
+  { src: photos.ghost, title: "GHOST//WORKER", category: "Projects", note: "Local AI assistant experiment on Android", className: "aspect-[1/3]" },
+  { src: photos.mono, title: "Monochrome", category: "Portrait", note: "Nothing Phone film-frame mood", className: "aspect-[3/4]" },
+  { src: photos.topdown, title: "Top-down frame", category: "Portrait", note: "A playful wide-angle perspective", className: "aspect-[4/3]" },
+  { src: photos.red, title: "Red light", category: "Portrait", note: "Warm colour and a relaxed portrait", className: "aspect-[4/3]" },
 ];
+
+const featuredProjects = [
+  { title: "KothaKey", type: "Android · Offline Bangla AI", status: "In development", image: photos.ghost, text: "Offline Bangla voice keyboard using TinyASR, built for Bangla/Banglish typing without sending voice to the cloud.", points: ["TinyASR Bengali model", "Privacy-first offline design", "Keyboard + clipboard + emoji UX"], href: "https://github.com/iir20/KOTHA-KYE-" },
+  { title: "STRANGER//LINK", type: "Web App · Anonymous Chat", status: "Live prototype", image: photos.red, text: "Account-free anonymous chat with matchmaking and a lightweight social layer for quick, privacy-conscious entry.", points: ["WebSocket matchmaking", "PWA experience", "Bangla-first interface"], href: links.stranger },
+  { title: "AMAR DOKAN POS", type: "Business Software", status: "Project", image: photos.shop, text: "Phone-friendly point-of-sale concept for small Bangladeshi shops: sales, inventory, dues and daily records.", points: ["Small-business workflow", "Inventory + dues", "Bangla usability"], href: "https://github.com/iir20/amar-dokan-pos-system" },
+  { title: "GHOST//WORKER", type: "Android · Local AI", status: "Experiment", image: photos.ghost, text: "Local Android AI assistant experiment with memory, file actions and automation flows.", points: ["On-device AI direction", "File actions", "Automation experiments"], href: "https://github.com/iir20/ghost-worker2.0" },
+];
+
+const designSamples = [
+  { title: "Packaging hierarchy concept", category: "Packaging", image: photos.shop, note: "Concept/sample direction: clear product name, readable Bangla/English, strong shelf contrast." },
+  { title: "Social campaign visual", category: "Social", image: photos.rooftop, note: "Concept/sample direction: bold focal image, short headline, mobile-first crop." },
+  { title: "Brand colour story", category: "Branding", image: photos.garden, note: "Concept/sample direction: natural colour palette for a calm local brand." },
+  { title: "Poster mood frame", category: "Social", image: photos.mono, note: "Concept/sample direction: monochrome editorial poster treatment." },
+  { title: "Label texture study", category: "Packaging", image: photos.alley, note: "Concept/sample direction: texture, warmth and handmade product feeling." },
+  { title: "App UI visual direction", category: "Digital", image: photos.ghost, note: "Digital product UI direction from the GHOST//WORKER experiment." },
+];
+
+const processSteps = [
+  ["01", "Understand", "Goal, audience, product and where the design will be used."],
+  ["02", "Direction", "Colour, typography, layout and visual references before final design."],
+  ["03", "Design", "First concept with clear hierarchy and readable Bangla/English text."],
+  ["04", "Refine", "Feedback, spacing, contrast and print/mobile checks."],
+  ["05", "Deliver", "Useful final files for print, social media or digital product use."],
+];
+
+const servicePackages = [
+  { title: "Social Media Starter", text: "Profile visuals, post templates and campaign graphics for a page or small business.", items: ["Post design", "Cover/profile direction", "Reusable template style"] },
+  { title: "Packaging Design", text: "Box, label or pouch layout with hierarchy, readable text and shelf-ready colour.", items: ["Front/back layout", "Bangla/English hierarchy", "Print-ready thinking"] },
+  { title: "Brand + Digital", text: "Logo/identity direction plus social and mobile-first digital product visuals.", items: ["Logo concept", "Colour/type direction", "UI/social visuals"] },
+];
+
+const faqs = [
+  ["Are you open to remote work?", "Yes. I am based in Savar, Dhaka and open to remote graphic, packaging and digital design opportunities."],
+  ["What tools do you use?", "Adobe Illustrator and Adobe Photoshop for design, plus modern web/app and AI tools for digital product prototyping."],
+  ["Are the design samples client work?", "Concept and sample work is labelled honestly. I do not present sample work as paid client results."],
+  ["Can you design in Bangla and English?", "Yes. I design with readable Bangla/English hierarchy for Bangladeshi audiences, packaging and social media."],
+  ["How fast do you usually reply?", "LinkedIn or email is best. I aim to reply as soon as possible during Bangladesh daytime."],
+];
+
 
 type Repo = {
   id: number;
@@ -372,6 +415,15 @@ export default function App() {
   const [ringPaused, setRingPaused] = useState(false);
   const ringDrag = useRef<{ x: number; angle: number } | null>(null);
   const [localTime, setLocalTime] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [language, setLanguage] = useState<"en" | "bn">("en");
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [galleryFilter, setGalleryFilter] = useState("All");
+  const [sampleFilter, setSampleFilter] = useState("All");
+  const [openFaq, setOpenFaq] = useState(0);
+  const [contactName, setContactName] = useState("");
+  const [contactType, setContactType] = useState("Graphic design role");
+  const [contactMessage, setContactMessage] = useState("");
   const [mouse, setMouse] = useState({ x: 50, y: 20 });
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.25 });
@@ -437,6 +489,43 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoading(false), 950);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectedPhoto(null);
+        setSelectedRepo(null);
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+  }, []);
+
+  const downloadCv = () => {
+    const bytes = Uint8Array.from(atob(cvPdfBase64), (char) => char.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "Ismail-Ibna-Ratul-CV.pdf";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const t = language === "bn"
+    ? { work: "কাজ", design: "ডিজাইন", skills: "স্কিল", journey: "যাত্রা", gallery: "গ্যালারি", contact: "যোগাযোগ", hero: "স্থানীয় আইডিয়াকে বাস্তবের জন্য প্রস্তুত দেখানো ডিজাইন।", viewWork: "কাজ দেখুন", hire: "Hire Me" }
+    : { work: "Work", design: "Design", skills: "Skills", journey: "Journey", gallery: "Gallery", contact: "Contact", hero: "{t.hero}", viewWork: "View selected work", hire: "Hire Me" };
+
   const repoLanguages = useMemo(
     () => Array.from(new Set(repos.map((repo) => repo.language).filter(Boolean) as string[])).sort(),
     [repos],
@@ -474,17 +563,17 @@ export default function App() {
 
   const year = useMemo(() => new Date().getFullYear(), []);
   const nav = [
-    ["Work", "#work"],
-    ["Design", "#design"],
-    ["Skills", "#skills"],
-    ["Journey", "#journey"],
-    ["Gallery", "#gallery"],
+    [t.work, "#work"],
+    [t.design, "#design"],
+    [t.skills, "#skills"],
+    [t.journey, "#journey"],
+    [t.gallery, "#gallery"],
     ["GitHub", "#github"],
-    ["Contact", "#contact"],
+    [t.contact, "#contact"],
   ] as const;
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#050816] text-slate-100" onMouseMove={(event) => setMouse({ x: (event.clientX / window.innerWidth) * 100, y: (event.clientY / window.innerHeight) * 100 })}>
+    <div className={`relative min-h-screen overflow-x-clip bg-[#050816] text-slate-100 ${theme === "light" ? "light-mode" : ""}`} onMouseMove={(event) => setMouse({ x: (event.clientX / window.innerWidth) * 100, y: (event.clientY / window.innerHeight) * 100 })}>
       <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_15%_10%,rgba(34,211,238,0.16),transparent_32%),radial-gradient(circle_at_85%_20%,rgba(168,85,247,0.16),transparent_34%),radial-gradient(circle_at_50%_85%,rgba(16,185,129,0.10),transparent_36%)]" />
       <div className="pointer-events-none fixed inset-0 z-0 opacity-[0.13] [background-image:linear-gradient(rgba(255,255,255,0.16)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(circle_at_center,black,transparent_78%)]" />
       <motion.div className="fixed inset-x-0 top-0 z-[80] h-1 origin-left bg-gradient-to-r from-cyan-300 via-emerald-300 to-violet-400" style={{ scaleX: progress }} />
@@ -494,6 +583,20 @@ export default function App() {
       <div className="orb orb-three" />
       <ParticleField />
       <div className="cursor-aura" style={{ left: `${mouse.x}%`, top: `${mouse.y}%` }} aria-hidden="true" />
+      <div className="cursor-cross cursor-cross-x" style={{ top: `${mouse.y}%` }} aria-hidden="true" />
+      <div className="cursor-cross cursor-cross-y" style={{ left: `${mouse.x}%` }} aria-hidden="true" />
+      <AnimatePresence>
+        {loading ? (
+          <motion.div className="fixed inset-0 z-[120] grid place-items-center bg-[#050816]" exit={{ opacity: 0, y: -24 }} transition={{ duration: 0.45 }}>
+            <div className="text-center">
+              <div className="preloader-swatches" aria-hidden="true"><span /><span /><span /><span /></div>
+              <p className="mt-6 text-6xl font-black tracking-[-0.06em] text-white">RATUL</p>
+              <p className="mt-2 text-xs font-black uppercase tracking-[0.34em] text-cyan-300">Design · Code · Bangladesh</p>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+      <a href="#contact" className="shine-button fixed bottom-5 right-5 z-[70] rounded-full bg-gradient-to-r from-cyan-300 to-emerald-300 px-5 py-3 font-black text-slate-950 shadow-2xl shadow-cyan-950/50 transition hover:scale-105">{t.hire}</a>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-cyan-300 focus:px-4 focus:py-2 focus:font-bold focus:text-slate-950"
@@ -520,6 +623,9 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setLanguage((value) => value === "en" ? "bn" : "en")} className="rounded-full border border-white/15 px-3 py-2 text-xs font-black text-white transition hover:border-cyan-300" aria-label="Toggle language">{language === "en" ? "বাংলা" : "EN"}</button>
+            <button type="button" onClick={() => setTheme((value) => value === "dark" ? "light" : "dark")} className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white transition hover:border-cyan-300" aria-label="Toggle colour theme">{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button>
+            <button type="button" onClick={downloadCv} className="hidden items-center gap-1.5 rounded-full border border-cyan-300/40 px-4 py-2 text-sm font-black text-cyan-200 transition hover:bg-cyan-300/10 md:inline-flex"><Download size={16} /> CV</button>
             <a
               href={links.linkedin}
               target="_blank"
@@ -568,7 +674,7 @@ export default function App() {
                 Open to graphic, packaging & digital design opportunities
               </div>
               <h1 className="mt-6 max-w-4xl bg-gradient-to-br from-white via-cyan-100 to-violet-200 bg-clip-text text-5xl text-transparent font-black leading-[0.98] tracking-tight text-white sm:text-6xl lg:text-7xl">
-                Design that helps local ideas look ready for the real world.
+                {t.hero}
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
                 I’m Ismail Ibna Ratul, a graphic designer and digital product builder from Savar, Bangladesh. I work with
@@ -580,8 +686,9 @@ export default function App() {
                   href="#work"
                   className="inline-flex items-center gap-2 rounded-full bg-cyan-300 px-5 py-3 font-bold text-slate-950 transition hover:bg-cyan-200"
                 >
-                  View selected work <ArrowUpRight size={18} />
+                  {t.viewWork} <ArrowUpRight size={18} />
                 </a>
+                <button type="button" onClick={downloadCv} className="shine-button inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-black text-slate-950 transition hover:bg-cyan-200"><Download size={18} /> Download CV</button>
                 <a
                   href={links.linkedin}
                   target="_blank"
@@ -786,6 +893,89 @@ export default function App() {
           </div>
         </section>
 
+        <section className="relative overflow-hidden px-4 py-20 sm:px-6 lg:px-8" aria-label="Featured project case studies">
+          <div className="mx-auto max-w-7xl">
+            <SectionHeading eyebrow="Featured case studies" title="Bigger stories behind the projects" text="Four directions that show how design, Bangla usability and digital product thinking come together." />
+            <div className="mt-10 grid gap-6 lg:grid-cols-2">
+              {featuredProjects.map((project, index) => (
+                <motion.article key={project.title} initial={{ opacity: 0, y: 36, rotateX: -6 }} whileInView={{ opacity: 1, y: 0, rotateX: 0 }} viewport={{ once: true, margin: "-70px" }} transition={{ duration: 0.55, delay: index * 0.06 }} className="tilt-card group overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.05] shadow-2xl shadow-black/30 transition duration-500 hover:border-cyan-300/40">
+                  <div className="relative h-64 overflow-hidden">
+                    <img src={project.image} alt={project.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110 group-hover:rotate-1" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+                    <span className="absolute left-5 top-5 rounded-full bg-white px-3 py-1 text-xs font-black text-slate-950">{project.status}</span>
+                    <div className="absolute bottom-5 left-5 right-5">
+                      <p className="text-xs font-black uppercase tracking-[0.22em] text-cyan-200">{project.type}</p>
+                      <h3 className="mt-1 text-3xl font-black text-white">{project.title}</h3>
+                    </div>
+                  </div>
+                  <div className="p-6">
+                    <p className="leading-7 text-slate-300">{project.text}</p>
+                    <ul className="mt-5 grid gap-2 sm:grid-cols-3">
+                      {project.points.map((point) => <li key={point} className="rounded-2xl bg-white/[0.06] px-3 py-2 text-sm font-bold text-slate-200">{point}</li>)}
+                    </ul>
+                    <a href={project.href} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 font-black text-cyan-200 hover:text-cyan-100">Open project <ExternalLink size={16} /></a>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white/[0.035] px-4 py-20 sm:px-6 lg:px-8" aria-label="Design samples">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <SectionHeading eyebrow="Design samples" title="Concept directions, labelled honestly" text="Sample visual directions for packaging, social, branding and digital UI. These are concept/sample studies, not invented client results." />
+              <div className="flex flex-wrap gap-2">
+                {["All", "Packaging", "Social", "Branding", "Digital"].map((filter) => (
+                  <button key={filter} type="button" onClick={() => setSampleFilter(filter)} className={`rounded-full px-4 py-2 font-black transition ${sampleFilter === filter ? "bg-cyan-300 text-slate-950" : "border border-white/15 text-slate-300 hover:border-cyan-300"}`}>{filter}</button>
+                ))}
+              </div>
+            </div>
+            <motion.div layout className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <AnimatePresence mode="popLayout">
+                {designSamples.filter((sample) => sampleFilter === "All" || sample.category === sampleFilter).map((sample) => (
+                  <motion.article layout key={sample.title} initial={{ opacity: 0, scale: 0.94, rotateY: -8 }} animate={{ opacity: 1, scale: 1, rotateY: 0 }} exit={{ opacity: 0, scale: 0.94 }} className="tilt-card group overflow-hidden rounded-[1.7rem] border border-white/10 bg-[#070b1d] shadow-2xl shadow-black/25 transition duration-500 hover:border-cyan-300/40">
+                    <div className="relative h-56 overflow-hidden">
+                      <img src={sample.image} alt={sample.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                      <span className="absolute left-4 top-4 rounded-full bg-slate-950/80 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-cyan-200 backdrop-blur">{sample.category} · Sample</span>
+                    </div>
+                    <div className="p-6">
+                      <h3 className="text-xl font-black text-white">{sample.title}</h3>
+                      <p className="mt-2 leading-6 text-slate-400">{sample.note}</p>
+                    </div>
+                  </motion.article>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          </div>
+        </section>
+
+        <section className="relative overflow-hidden bg-[linear-gradient(135deg,rgba(6,78,59,0.55),rgba(5,8,22,0.98)_58%)] px-4 py-20 sm:px-6 lg:px-8" aria-label="About story">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <SectionHeading eyebrow="About story" title="Design from Savar, built for real people" />
+              <div className="tilt-card relative mt-8 overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl shadow-black/40 transition duration-500">
+                <img src={photos.gardenSun} alt="Ratul in rooftop garden sunlight" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 to-transparent" />
+                <p className="absolute bottom-5 left-5 right-5 text-xl font-black text-white">Plants, packaging, pixels and practical products.</p>
+              </div>
+            </div>
+            <div className="grid gap-5">
+              {[
+                ["01 · Local eye", "I notice how Bangladeshi shops, pages and products actually look in everyday life — colour, Bangla text, price visibility and trust."],
+                ["02 · Design training", "A six-month graphic design course in 2022 gave me Illustrator and Photoshop foundations. I keep learning by building real projects."],
+                ["03 · Digital builder", "From KothaKey to STRANGER//LINK and POS ideas, I prototype tools for phone-first Bangladeshi users."],
+                ["04 · Honest status", "Live, prototype, concept and in-development work are labelled clearly. No invented clients, results or certificates."],
+              ].map(([title, text]) => (
+                <motion.article key={title} initial={{ opacity: 0, x: 36 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-60px" }} className="tilt-card rounded-[1.7rem] border border-white/10 bg-white/[0.055] p-7 shadow-2xl shadow-black/25 backdrop-blur transition duration-500 hover:border-emerald-300/40">
+                  <h3 className="text-2xl font-black text-white">{title}</h3>
+                  <p className="mt-3 text-lg leading-8 text-slate-300">{text}</p>
+                </motion.article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section id="skills" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <SectionHeading eyebrow="Skills" title="Tools and strengths" />
@@ -838,9 +1028,16 @@ export default function App() {
 
         <section id="gallery" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
-            <SectionHeading eyebrow="Photo gallery" title="The person behind the pixels" text="Garden light, river evenings, rooftop gold and quiet indoor moments — the colours and places that feed the design work." />
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <SectionHeading eyebrow="Photo gallery" title="The person behind the pixels" text="Garden light, river evenings, rooftop gold and quiet indoor moments — the colours and places that feed the design work." />
+              <div className="flex flex-wrap gap-2">
+                {["All", "Portrait", "Nature", "City", "Projects"].map((filter) => (
+                  <button key={filter} type="button" onClick={() => setGalleryFilter(filter)} className={`rounded-full px-4 py-2 font-black transition ${galleryFilter === filter ? "bg-emerald-300 text-slate-950" : "border border-white/15 text-slate-300 hover:border-emerald-300"}`}>{filter}</button>
+                ))}
+              </div>
+            </div>
             <div className="mt-10 columns-1 gap-5 sm:columns-2 lg:columns-3">
-              {gallery.map((photo, index) => (
+              {gallery.filter((photo) => galleryFilter === "All" || photo.category === galleryFilter).map((photo, index) => (
                 <motion.button key={photo.title} type="button" onClick={() => setSelectedPhoto(photo)} initial={{ opacity: 0, y: 34, rotate: index % 2 ? 1.2 : -1.2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.55, delay: (index % 3) * 0.08 }} className="group relative mb-5 block w-full overflow-hidden rounded-[1.6rem] border border-white/10 bg-white/[0.04] text-left shadow-2xl shadow-black/30">
                   <img src={photo.src} alt={photo.title} loading="lazy" className={`${photo.className} w-full object-cover transition duration-700 group-hover:scale-110 group-hover:rotate-1`} />
                   <span className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/10 to-transparent opacity-80 transition group-hover:opacity-100" />
@@ -893,6 +1090,35 @@ export default function App() {
               ))}
             </div>
 
+
+            <div className="mt-6 grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
+              <div className="rounded-[1.6rem] border border-white/10 bg-white/[0.045] p-6 backdrop-blur">
+                <h3 className="font-black text-white">Language mix</h3>
+                <div className="mt-5 grid gap-4">
+                  {repoLanguages.map((language) => {
+                    const count = repos.filter((repo) => repo.language === language).length;
+                    const percent = repos.length ? Math.round((count / repos.length) * 100) : 0;
+                    return (
+                      <div key={language}>
+                        <div className="flex justify-between text-sm font-bold text-slate-300"><span>{language}</span><span>{count} repos · {percent}%</span></div>
+                        <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/10"><motion.div initial={{ width: 0 }} whileInView={{ width: `${percent}%` }} viewport={{ once: true }} transition={{ duration: 0.8 }} className="h-full rounded-full" style={{ background: languageColour(language) }} /></div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="rounded-[1.6rem] border border-white/10 bg-white/[0.045] p-6 backdrop-blur">
+                <h3 className="font-black text-white">Recent public activity</h3>
+                <div className="mt-5 grid gap-3">
+                  {repos.slice(0, 5).map((repo) => (
+                    <button key={repo.full_name || repo.html_url} type="button" onClick={() => setSelectedRepo(repo)} className="flex items-center justify-between gap-4 rounded-2xl bg-white/[0.05] px-4 py-3 text-left transition hover:bg-white/[0.09]">
+                      <span className="min-w-0"><span className="block truncate font-black text-white">{repo.name}</span><span className="text-xs font-bold text-slate-500">@{repo.owner?.login || "iir20"}</span></span>
+                      <span className="shrink-0 text-xs font-black text-cyan-200">{new Date(repo.pushed_at).toLocaleDateString("en-GB")}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
             <div className="sticky top-20 z-30 mt-8 rounded-[1.6rem] border border-white/15 bg-[#070b1d]/88 p-4 shadow-2xl shadow-black/40 backdrop-blur-2xl">
               <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
                 <label className="relative block">
@@ -939,6 +1165,11 @@ export default function App() {
                       onClick={() => setSelectedRepo(repo)}
                       className={`repo-card tilt-card group cursor-pointer rounded-[1.55rem] border border-white/10 bg-white/[0.05] shadow-2xl shadow-black/25 backdrop-blur transition duration-500 hover:border-cyan-300/50 hover:bg-white/[0.08] ${repoView === "list" ? "p-5 sm:flex sm:items-center sm:gap-6" : "p-6"}`}
                     >
+                      {repoView === "grid" ? (
+                        <div className="-mx-6 -mt-6 mb-6 overflow-hidden rounded-t-[1.55rem] border-b border-white/10 bg-slate-950">
+                          <img src={`https://opengraph.githubassets.com/1/${repo.owner?.login || "iir20"}/${repo.name}`} alt={`${repo.name} GitHub preview`} loading="lazy" decoding="async" className="aspect-[2/1] w-full object-cover transition duration-700 group-hover:scale-105" />
+                        </div>
+                      ) : null}
                       <div className="flex shrink-0 items-start justify-between gap-3 sm:block">
                         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-cyan-300/25 to-violet-400/25 text-cyan-200 shadow-lg shadow-cyan-950/30 transition duration-500 group-hover:rotate-6 group-hover:scale-110">
                           {repo.fork ? <GitFork size={24} /> : <Code2 size={24} />}
@@ -995,6 +1226,58 @@ export default function App() {
           </div>
         </section>
 
+        <section className="px-4 py-20 sm:px-6 lg:px-8" aria-label="Design process and packages">
+          <div className="mx-auto max-w-7xl">
+            <SectionHeading eyebrow="Process" title="How a project moves" text="Simple, clear and feedback-friendly — from first idea to useful final files." />
+            <div className="mt-10 grid gap-4 md:grid-cols-5">
+              {processSteps.map(([number, title, text]) => (
+                <motion.article key={number} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="tilt-card rounded-[1.5rem] border border-white/10 bg-white/[0.05] p-6 shadow-2xl shadow-black/20 transition duration-500 hover:border-cyan-300/40">
+                  <p className="text-4xl font-black text-cyan-300/35">{number}</p>
+                  <h3 className="mt-4 text-xl font-black text-white">{title}</h3>
+                  <p className="mt-2 leading-6 text-slate-400">{text}</p>
+                </motion.article>
+              ))}
+            </div>
+
+            <div className="mt-16">
+              <SectionHeading eyebrow="Service packages" title="Ways we can work together" text="Final scope and price depend on the project. These packages make the starting conversation easier." />
+              <div className="mt-10 grid gap-5 lg:grid-cols-3">
+                {servicePackages.map((pack, index) => (
+                  <article key={pack.title} className={`tilt-card rounded-[1.8rem] border p-7 shadow-2xl shadow-black/25 transition duration-500 ${index === 1 ? "border-cyan-300/40 bg-gradient-to-br from-cyan-300/18 to-violet-500/14" : "border-white/10 bg-white/[0.05]"}`}>
+                    {index === 1 ? <span className="rounded-full bg-cyan-300 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-slate-950">Popular direction</span> : null}
+                    <h3 className="mt-4 text-2xl font-black text-white">{pack.title}</h3>
+                    <p className="mt-3 leading-7 text-slate-300">{pack.text}</p>
+                    <ul className="mt-5 grid gap-2">
+                      {pack.items.map((item) => <li key={item} className="flex items-center gap-2 font-semibold text-slate-200"><CheckCircle2 size={17} className="text-emerald-300" /> {item}</li>)}
+                    </ul>
+                    <a href="#contact" className="mt-7 inline-flex items-center gap-2 font-black text-cyan-200">Start a conversation <ArrowUpRight size={16} /></a>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-16 grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+              <SectionHeading eyebrow="FAQ" title="Quick answers" text="Availability: open to graphic, packaging and digital design opportunities. Based in Savar, Dhaka; remote-friendly." />
+              <div className="grid gap-3">
+                {faqs.map(([question, answer], index) => (
+                  <div key={question} className="overflow-hidden rounded-[1.4rem] border border-white/10 bg-white/[0.05]">
+                    <button type="button" onClick={() => setOpenFaq(openFaq === index ? -1 : index)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-black text-white" aria-expanded={openFaq === index}>
+                      {question}<span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-cyan-200">{openFaq === index ? "−" : "+"}</span>
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {openFaq === index ? (
+                        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                          <p className="px-6 pb-6 leading-7 text-slate-300">{answer}</p>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="contact" className="scroll-mt-24 px-4 pb-24 pt-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-cyan-300/20 bg-gradient-to-br from-cyan-300/15 via-white/[0.05] to-violet-500/15 p-6 sm:p-10 lg:p-12">
             <p className="text-xs font-bold uppercase tracking-[0.28em] text-cyan-200">Contact</p>
@@ -1028,6 +1311,31 @@ export default function App() {
                 <Github size={18} /> GitHub
               </a>
             </div>
+            <form
+              className="mt-10 grid gap-4 rounded-[1.7rem] border border-white/15 bg-slate-950/45 p-5 backdrop-blur sm:p-7 lg:grid-cols-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const subject = encodeURIComponent(`${contactType} — ${contactName || "Portfolio enquiry"}`);
+                const body = encodeURIComponent(`Name: ${contactName}\nEnquiry: ${contactType}\n\n${contactMessage}`);
+                window.location.href = `mailto:im.ismail.ibna.ratul@gmail.com?subject=${subject}&body=${body}`;
+              }}
+            >
+              <label className="grid gap-2 font-bold text-white">Your name
+                <input value={contactName} onChange={(event) => setContactName(event.target.value)} required placeholder="Your name / company" className="rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 font-semibold text-white placeholder:text-slate-500 outline-none focus:border-cyan-300" />
+              </label>
+              <label className="grid gap-2 font-bold text-white">Enquiry type
+                <select value={contactType} onChange={(event) => setContactType(event.target.value)} className="rounded-2xl border border-white/15 bg-[#0b1024] px-4 py-3 font-semibold text-white outline-none focus:border-cyan-300">
+                  <option>Graphic design role</option><option>Packaging design project</option><option>Social media design</option><option>Branding / logo</option><option>Digital product / UI</option><option>Other</option>
+                </select>
+              </label>
+              <label className="grid gap-2 font-bold text-white lg:col-span-2">Message
+                <textarea value={contactMessage} onChange={(event) => setContactMessage(event.target.value)} required rows={5} placeholder="Tell me about the role or project, timeline and what you need…" className="resize-y rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 font-semibold text-white placeholder:text-slate-500 outline-none focus:border-cyan-300" />
+              </label>
+              <div className="flex flex-wrap items-center gap-3 lg:col-span-2">
+                <button type="submit" className="shine-button rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950 transition hover:bg-cyan-200">Send via email</button>
+                <p className="text-sm font-semibold text-slate-400">Opens your email app with the message ready. No data is stored on this site.</p>
+              </div>
+            </form>
           </div>
         </section>
       </main>
