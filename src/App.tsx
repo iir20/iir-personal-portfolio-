@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
 import { photos } from "./data/photos";
 import {
   ArrowUpRight,
+  Box,
   Briefcase,
   CheckCircle2,
   Code2,
   ExternalLink,
+  Eye,
   Gamepad2,
+  GitFork,
   Github,
   GraduationCap,
   Keyboard,
@@ -20,9 +23,11 @@ import {
   MessageCircle,
   Package,
   Palette,
+  Search,
   PenTool,
   Smartphone,
   Sparkles,
+  Star,
   Store,
   X,
 } from "lucide-react";
@@ -173,11 +178,22 @@ const gallery = [
 type Repo = {
   id: number;
   name: string;
+  full_name?: string;
   description: string | null;
   html_url: string;
+  homepage?: string | null;
   language: string | null;
   pushed_at: string;
+  created_at?: string;
   fork: boolean;
+  archived?: boolean;
+  topics?: string[];
+  stargazers_count?: number;
+  forks_count?: number;
+  watchers_count?: number;
+  open_issues_count?: number;
+  size?: number;
+  owner?: { login: string; avatar_url?: string };
 };
 
 const fallbackRepos: Repo[] = [
@@ -200,6 +216,127 @@ const fallbackRepos: Repo[] = [
     fork: false,
   },
 ];
+
+function ParticleField() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    let width = 0;
+    let height = 0;
+    const pointer = { x: -9999, y: -9999 };
+    const particles = Array.from({ length: 72 }, (_, index) => ({
+      x: Math.random(),
+      y: Math.random(),
+      z: 0.35 + Math.random() * 0.65,
+      vx: (Math.random() - 0.5) * 0.00045,
+      vy: (Math.random() - 0.5) * 0.00045,
+      hue: index % 3,
+    }));
+
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.6);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+    const move = (event: PointerEvent) => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      const colours = ["103,232,249", "52,211,153", "196,181,253"];
+      particles.forEach((particle, index) => {
+        if (!reduced) {
+          particle.x += particle.vx * particle.z;
+          particle.y += particle.vy * particle.z;
+          if (particle.x < 0 || particle.x > 1) particle.vx *= -1;
+          if (particle.y < 0 || particle.y > 1) particle.vy *= -1;
+        }
+        const x = particle.x * width;
+        const y = particle.y * height;
+        const dx = x - pointer.x;
+        const dy = y - pointer.y;
+        const distance = Math.hypot(dx, dy);
+        const pull = distance < 170 ? (170 - distance) / 170 : 0;
+        const px = x + dx * pull * 0.08;
+        const py = y + dy * pull * 0.08;
+        ctx.beginPath();
+        ctx.arc(px, py, 1 + particle.z * 1.8 + pull * 2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${colours[particle.hue]},${0.18 + particle.z * 0.42})`;
+        ctx.fill();
+        particles.slice(index + 1).forEach((other) => {
+          const ox = other.x * width;
+          const oy = other.y * height;
+          const lineDistance = Math.hypot(px - ox, py - oy);
+          if (lineDistance < 118) {
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(ox, oy);
+            ctx.strokeStyle = `rgba(103,232,249,${(1 - lineDistance / 118) * 0.09})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        });
+      });
+      if (!reduced) frame = window.requestAnimationFrame(draw);
+    };
+    resize();
+    draw();
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", move);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-0 opacity-70" aria-hidden="true" />;
+}
+
+function OrbitCube() {
+  return (
+    <div className="cube-scene" aria-hidden="true">
+      <div className="orbit-ring orbit-ring-one" />
+      <div className="orbit-ring orbit-ring-two" />
+      <div className="cube">
+        <span className="cube-face cube-front">R</span>
+        <span className="cube-face cube-back">✦</span>
+        <span className="cube-face cube-right">Ai</span>
+        <span className="cube-face cube-left">Ps</span>
+        <span className="cube-face cube-top">3D</span>
+        <span className="cube-face cube-bottom">BD</span>
+      </div>
+    </div>
+  );
+}
+
+function languageColour(language: string | null) {
+  const colours: Record<string, string> = {
+    TypeScript: "#3178c6",
+    JavaScript: "#f1e05a",
+    Kotlin: "#a97bff",
+    Java: "#b07219",
+    Python: "#3572a5",
+    HTML: "#e34c26",
+    CSS: "#663399",
+    Dart: "#00b4ab",
+    PHP: "#4f5d95",
+    Shell: "#89e051",
+  };
+  return language ? colours[language] || "#67e8f9" : "#94a3b8";
+}
 
 function SectionHeading({
   eyebrow,
@@ -224,6 +361,17 @@ export default function App() {
   const [repos, setRepos] = useState<Repo[]>(fallbackRepos);
   const [repoState, setRepoState] = useState<"loading" | "live" | "fallback">("loading");
   const [selectedPhoto, setSelectedPhoto] = useState<(typeof gallery)[number] | null>(null);
+  const [selectedRepo, setSelectedRepo] = useState<Repo | null>(null);
+  const [repoSearch, setRepoSearch] = useState("");
+  const [repoAccount, setRepoAccount] = useState("all");
+  const [repoLanguage, setRepoLanguage] = useState("all");
+  const [repoSort, setRepoSort] = useState("updated");
+  const [repoView, setRepoView] = useState<"grid" | "list">("grid");
+  const [showAllRepos, setShowAllRepos] = useState(false);
+  const [ringAngle, setRingAngle] = useState(0);
+  const [ringPaused, setRingPaused] = useState(false);
+  const ringDrag = useRef<{ x: number; angle: number } | null>(null);
+  const [localTime, setLocalTime] = useState("");
   const [mouse, setMouse] = useState({ x: 50, y: 20 });
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.25 });
@@ -232,18 +380,33 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("https://api.github.com/users/iir20/repos?sort=updated&per_page=12", {
-      signal: controller.signal,
-      headers: { Accept: "application/vnd.github+json" },
-    })
-      .then((response) => {
+    const accounts = ["iir20", "iibnaratul"];
+    const loadAccount = async (account: string) => {
+      const all: Repo[] = [];
+      for (let page = 1; page <= 10; page += 1) {
+        const response = await fetch(
+          `https://api.github.com/users/${account}/repos?sort=updated&per_page=100&page=${page}`,
+          {
+            signal: controller.signal,
+            headers: { Accept: "application/vnd.github+json" },
+          },
+        );
         if (!response.ok) throw new Error("GitHub request failed");
-        return response.json() as Promise<Repo[]>;
-      })
-      .then((data) => {
-        const visible = data.filter((repo) => !repo.fork).slice(0, 6);
-        if (visible.length) {
-          setRepos(visible);
+        const data = (await response.json()) as Repo[];
+        all.push(...data);
+        if (data.length < 100) break;
+      }
+      return all;
+    };
+
+    Promise.allSettled(accounts.map(loadAccount))
+      .then((results) => {
+        const loaded = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
+        const unique = Array.from(new Map(loaded.map((repo) => [repo.full_name || repo.html_url, repo])).values()).sort(
+          (a, b) => new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime(),
+        );
+        if (unique.length) {
+          setRepos(unique);
           setRepoState("live");
         } else {
           setRepoState("fallback");
@@ -252,6 +415,62 @@ export default function App() {
       .catch(() => setRepoState("fallback"));
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (ringPaused) return;
+    const timer = window.setInterval(() => setRingAngle((angle) => angle - 0.18), 30);
+    return () => window.clearInterval(timer);
+  }, [ringPaused]);
+
+  useEffect(() => {
+    const updateTime = () =>
+      setLocalTime(
+        new Intl.DateTimeFormat("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          timeZone: "Asia/Dhaka",
+        }).format(new Date()),
+      );
+    updateTime();
+    const timer = window.setInterval(updateTime, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const repoLanguages = useMemo(
+    () => Array.from(new Set(repos.map((repo) => repo.language).filter(Boolean) as string[])).sort(),
+    [repos],
+  );
+  const filteredRepos = useMemo(() => {
+    const query = repoSearch.trim().toLowerCase();
+    return repos
+      .filter((repo) => repoAccount === "all" || repo.owner?.login === repoAccount)
+      .filter((repo) => repoLanguage === "all" || repo.language === repoLanguage)
+      .filter((repo) => {
+        if (!query) return true;
+        return [repo.name, repo.full_name, repo.description, repo.language, ...(repo.topics || [])]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .includes(query);
+      })
+      .sort((a, b) => {
+        if (repoSort === "stars") return (b.stargazers_count || 0) - (a.stargazers_count || 0);
+        if (repoSort === "name") return a.name.localeCompare(b.name);
+        if (repoSort === "size") return (b.size || 0) - (a.size || 0);
+        return new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime();
+      });
+  }, [repos, repoAccount, repoLanguage, repoSearch, repoSort]);
+  const visibleRepos = showAllRepos ? filteredRepos : filteredRepos.slice(0, 12);
+  const repoStats = useMemo(
+    () => ({
+      total: repos.length,
+      stars: repos.reduce((sum, repo) => sum + (repo.stargazers_count || 0), 0),
+      forks: repos.reduce((sum, repo) => sum + (repo.forks_count || 0), 0),
+      languages: repoLanguages.length,
+    }),
+    [repos, repoLanguages],
+  );
 
   const year = useMemo(() => new Date().getFullYear(), []);
   const nav = [
@@ -273,6 +492,8 @@ export default function App() {
       <div className="orb orb-one" />
       <div className="orb orb-two" />
       <div className="orb orb-three" />
+      <ParticleField />
+      <div className="cursor-aura" style={{ left: `${mouse.x}%`, top: `${mouse.y}%` }} aria-hidden="true" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-cyan-300 focus:px-4 focus:py-2 focus:font-bold focus:text-slate-950"
@@ -417,6 +638,16 @@ export default function App() {
               </div>
             </div>
           </div>
+          <div className="pointer-events-none absolute right-8 top-28 hidden xl:block">
+            <OrbitCube />
+          </div>
+          <div className="pointer-events-none absolute bottom-3 left-0 right-0 select-none overflow-hidden text-center text-[19vw] font-black uppercase leading-[0.72] tracking-[-0.08em] text-white/[0.055]" aria-hidden="true">
+            RATUL
+          </div>
+          <div className="crop-mark crop-mark-tl" aria-hidden="true" />
+          <div className="crop-mark crop-mark-tr" aria-hidden="true" />
+          <div className="crop-mark crop-mark-bl" aria-hidden="true" />
+          <div className="crop-mark crop-mark-br" aria-hidden="true" />
         </section>
 
         <div className="relative z-10 overflow-hidden border-y border-white/10 bg-white/[0.035] py-4">
@@ -428,6 +659,58 @@ export default function App() {
             ))}
           </div>
         </div>
+
+        <section className="relative overflow-hidden bg-[radial-gradient(circle_at_center,rgba(37,99,235,0.34),rgba(5,8,22,0.96)_62%)] px-4 py-20 sm:px-6 lg:px-8" aria-label="Interactive 3D photo ring">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex flex-wrap items-end justify-between gap-5">
+              <SectionHeading
+                eyebrow="Interactive 3D"
+                title="Drag the visual universe"
+                text="A rotating 3D ring of personal frames. Drag it, pause it, or tap any photo to open it."
+              />
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setRingAngle((angle) => angle + 45)} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 font-bold backdrop-blur transition hover:bg-white/20">← Rotate</button>
+                <button type="button" onClick={() => setRingPaused((value) => !value)} className="rounded-full bg-cyan-300 px-4 py-2 font-black text-slate-950 transition hover:bg-cyan-200">{ringPaused ? "Play" : "Pause"}</button>
+                <button type="button" onClick={() => setRingAngle((angle) => angle - 45)} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 font-bold backdrop-blur transition hover:bg-white/20">Rotate →</button>
+              </div>
+            </div>
+            <div
+              className="ring-stage mt-8"
+              onPointerDown={(event) => {
+                ringDrag.current = { x: event.clientX, angle: ringAngle };
+                setRingPaused(true);
+              }}
+              onPointerMove={(event) => {
+                if (!ringDrag.current) return;
+                setRingAngle(ringDrag.current.angle + (event.clientX - ringDrag.current.x) * 0.28);
+              }}
+              onPointerUp={() => { ringDrag.current = null; }}
+              onPointerLeave={() => { ringDrag.current = null; }}
+            >
+              <div className="ring-center">
+                <span className="text-xs font-black uppercase tracking-[0.34em] text-cyan-200">Ismail Ibna</span>
+                <span className="block text-5xl font-black tracking-tight text-white sm:text-7xl">RATUL</span>
+                <span className="mt-2 block text-sm font-semibold text-slate-300">Design · Code · Bangladesh</span>
+              </div>
+              <div className="photo-ring" style={{ transform: `rotateX(-8deg) rotateY(${ringAngle}deg)` }}>
+                {gallery.slice(0, 8).map((photo, index) => (
+                  <button
+                    key={photo.title}
+                    type="button"
+                    onClick={() => setSelectedPhoto(photo)}
+                    className="ring-card"
+                    style={{ transform: `rotateY(${index * 45}deg) translateZ(var(--ring-radius))` }}
+                    aria-label={`Open ${photo.title}`}
+                  >
+                    <img src={photo.src} alt={photo.title} loading="lazy" />
+                    <span>{photo.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="mt-4 text-center text-sm font-semibold text-slate-400">Drag horizontally · 3D perspective · tap a frame</p>
+          </div>
+        </section>
 
         <section id="work" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
@@ -446,7 +729,7 @@ export default function App() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-80px" }}
                     transition={{ duration: 0.55, ease: "easeOut" }}
-                    className="group rounded-[1.75rem] border border-white/10 bg-white/[0.045] p-6 transition hover:-translate-y-1 hover:border-cyan-300/40 hover:bg-white/[0.07]"
+                    className="tilt-card group rounded-[1.75rem] border border-white/10 bg-white/[0.045] p-6 shadow-2xl shadow-black/20 transition duration-500 hover:border-cyan-300/40 hover:bg-white/[0.07]"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <span className="grid h-12 w-12 place-items-center rounded-2xl bg-cyan-300/15 text-cyan-200">
@@ -481,7 +764,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="design" className="scroll-mt-24 bg-white/[0.035] px-4 py-20 sm:px-6 lg:px-8">
+        <section id="design" className="scroll-mt-24 bg-[linear-gradient(135deg,rgba(29,78,216,0.52),rgba(8,47,73,0.72)_48%,rgba(5,8,22,0.96))] px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <SectionHeading
               eyebrow="Design services"
@@ -492,7 +775,7 @@ export default function App() {
               {designServices.map((service) => {
                 const Icon = service.icon;
                 return (
-                  <article key={service.title} className="rounded-[1.5rem] border border-white/10 bg-[#070b1d] p-6">
+                  <article key={service.title} className="tilt-card rounded-[1.5rem] border border-white/10 bg-[#070b1d]/90 p-6 shadow-2xl shadow-black/20 transition duration-500 hover:border-cyan-300/40">
                     <Icon className="text-cyan-300" size={28} />
                     <h3 className="mt-5 text-xl font-bold text-white">{service.title}</h3>
                     <p className="mt-3 leading-7 text-slate-300">{service.text}</p>
@@ -510,7 +793,7 @@ export default function App() {
               {skills.map((group) => {
                 const Icon = group.icon;
                 return (
-                  <article key={group.title} className="rounded-[1.5rem] border border-white/10 bg-white/[0.045] p-6">
+                  <article key={group.title} className="tilt-card rounded-[1.5rem] border border-white/10 bg-white/[0.045] p-6 shadow-2xl shadow-black/20 transition duration-500 hover:border-violet-300/40">
                     <div className="flex items-center gap-3">
                       <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-400/15 text-violet-200">
                         <Icon size={22} />
@@ -538,7 +821,7 @@ export default function App() {
               {timeline.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <article key={`${item.period}-${item.title}`} className="rounded-[1.5rem] border border-white/10 bg-[#070b1d] p-6">
+                  <article key={`${item.period}-${item.title}`} className="tilt-card rounded-[1.5rem] border border-white/10 bg-[#070b1d]/90 p-6 shadow-2xl shadow-black/20 transition duration-500 hover:border-cyan-300/40">
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-sm font-bold text-cyan-300">{item.period}</span>
                       <Icon className="text-slate-400" size={22} />
@@ -571,53 +854,144 @@ export default function App() {
           </div>
         </section>
 
-        <section id="github" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
+        <section id="github" className="relative scroll-mt-24 overflow-hidden px-4 py-20 sm:px-6 lg:px-8">
+          <div className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 select-none whitespace-nowrap text-[16vw] font-black uppercase leading-none tracking-[-0.06em] text-white/[0.035]" aria-hidden="true">GITHUB</div>
+          <div className="relative mx-auto max-w-7xl">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <SectionHeading
-                eyebrow="GitHub"
-                title="Recently updated repositories"
+                eyebrow="All public GitHub projects"
+                title="Explore every public repository"
                 text={
                   repoState === "live"
-                    ? "Loaded from the public GitHub API. No private data or backend is required."
-                    : "Showing a small fallback list if GitHub is temporarily unavailable."
+                    ? "Live from both public GitHub accounts — iir20 and iibnaratul. Search, filter, sort and open any project for details."
+                    : repoState === "loading"
+                      ? "Loading every public repository from iir20 and iibnaratul…"
+                      : "GitHub is temporarily unavailable, so a small fallback list is showing."
                 }
               />
-              <a
-                href={links.github}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 font-bold text-white hover:border-cyan-300 hover:text-cyan-200"
-              >
-                <Github size={18} /> @iir20
-              </a>
-            </div>
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {repos.map((repo) => (
-                <a
-                  key={repo.id}
-                  href={repo.html_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-[1.5rem] border border-white/10 bg-white/[0.045] p-6 transition hover:-translate-y-1 hover:border-cyan-300/40"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <Code2 className="text-cyan-300" size={24} />
-                    <ExternalLink className="text-slate-500" size={17} />
-                  </div>
-                  <h3 className="mt-5 break-words text-lg font-bold text-white">{repo.name}</h3>
-                  <p className="mt-2 line-clamp-3 min-h-12 leading-6 text-slate-400">
-                    {repo.description || "Public project repository."}
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-slate-300">
-                    {repo.language ? <span className="rounded-full bg-white/[0.07] px-3 py-1">{repo.language}</span> : null}
-                    <span className="rounded-full bg-white/[0.07] px-3 py-1">
-                      Updated {new Date(repo.pushed_at).toLocaleDateString("en-GB")}
-                    </span>
-                  </div>
+              <div className="flex flex-wrap gap-2">
+                <a href="https://github.com/iir20" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-5 py-3 font-bold text-white backdrop-blur hover:border-cyan-300 hover:text-cyan-200">
+                  <Github size={18} /> @iir20
                 </a>
+                <a href="https://github.com/iibnaratul" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-5 py-3 font-bold text-white backdrop-blur hover:border-emerald-300 hover:text-emerald-200">
+                  <Github size={18} /> @iibnaratul
+                </a>
+              </div>
+            </div>
+
+            <div className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[
+                [repoStats.total, "Public projects"],
+                [repoStats.languages, "Languages"],
+                [repoStats.stars, "Total stars"],
+                [repoStats.forks, "Total forks"],
+              ].map(([value, label]) => (
+                <div key={label} className="tilt-card rounded-[1.4rem] border border-white/10 bg-white/[0.055] p-5 text-center shadow-2xl shadow-black/20 backdrop-blur transition duration-500">
+                  <p className="bg-gradient-to-r from-cyan-200 via-emerald-200 to-violet-200 bg-clip-text text-4xl font-black text-transparent">{value}</p>
+                  <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-400">{label}</p>
+                </div>
               ))}
             </div>
+
+            <div className="sticky top-20 z-30 mt-8 rounded-[1.6rem] border border-white/15 bg-[#070b1d]/88 p-4 shadow-2xl shadow-black/40 backdrop-blur-2xl">
+              <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
+                <label className="relative block">
+                  <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                  <input value={repoSearch} onChange={(event) => { setRepoSearch(event.target.value); setShowAllRepos(false); }} placeholder="Search projects, topics, language…" className="w-full rounded-full border border-white/15 bg-white/[0.07] py-3 pl-11 pr-4 font-semibold text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-300 focus:bg-white/[0.1]" />
+                </label>
+                <select value={repoAccount} onChange={(event) => { setRepoAccount(event.target.value); setShowAllRepos(false); }} className="rounded-full border border-white/15 bg-[#0b1024] px-4 py-3 font-bold text-white outline-none focus:border-cyan-300" aria-label="Filter by GitHub account">
+                  <option value="all">All accounts</option>
+                  <option value="iir20">@iir20</option>
+                  <option value="iibnaratul">@iibnaratul</option>
+                </select>
+                <select value={repoLanguage} onChange={(event) => { setRepoLanguage(event.target.value); setShowAllRepos(false); }} className="rounded-full border border-white/15 bg-[#0b1024] px-4 py-3 font-bold text-white outline-none focus:border-cyan-300" aria-label="Filter by language">
+                  <option value="all">All languages</option>
+                  {repoLanguages.map((language) => <option key={language} value={language}>{language}</option>)}
+                </select>
+                <select value={repoSort} onChange={(event) => setRepoSort(event.target.value)} className="rounded-full border border-white/15 bg-[#0b1024] px-4 py-3 font-bold text-white outline-none focus:border-cyan-300" aria-label="Sort projects">
+                  <option value="updated">Recently updated</option>
+                  <option value="stars">Most stars</option>
+                  <option value="name">Name A–Z</option>
+                  <option value="size">Largest repo</option>
+                </select>
+                <div className="flex rounded-full border border-white/15 bg-white/[0.06] p-1">
+                  <button type="button" onClick={() => setRepoView("grid")} className={`rounded-full px-4 py-2 font-black transition ${repoView === "grid" ? "bg-cyan-300 text-slate-950" : "text-slate-300"}`}>Grid</button>
+                  <button type="button" onClick={() => setRepoView("list")} className={`rounded-full px-4 py-2 font-black transition ${repoView === "list" ? "bg-cyan-300 text-slate-950" : "text-slate-300"}`}>List</button>
+                </div>
+              </div>
+              <p className="mt-3 px-2 text-sm font-semibold text-slate-400">
+                Showing <span className="text-cyan-200">{visibleRepos.length}</span> of <span className="text-white">{filteredRepos.length}</span> matching public projects
+                {repoState === "loading" ? " · loading live GitHub data…" : ""}
+              </p>
+            </div>
+
+            {visibleRepos.length ? (
+              <motion.div layout className={repoView === "grid" ? "mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3" : "mt-8 grid gap-3"}>
+                <AnimatePresence mode="popLayout">
+                  {visibleRepos.map((repo, index) => (
+                    <motion.article
+                      layout
+                      key={repo.full_name || repo.html_url}
+                      initial={{ opacity: 0, y: 28, rotateX: -8 }}
+                      animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.38, delay: Math.min(index, 11) * 0.035 }}
+                      onClick={() => setSelectedRepo(repo)}
+                      className={`repo-card tilt-card group cursor-pointer rounded-[1.55rem] border border-white/10 bg-white/[0.05] shadow-2xl shadow-black/25 backdrop-blur transition duration-500 hover:border-cyan-300/50 hover:bg-white/[0.08] ${repoView === "list" ? "p-5 sm:flex sm:items-center sm:gap-6" : "p-6"}`}
+                    >
+                      <div className="flex shrink-0 items-start justify-between gap-3 sm:block">
+                        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-cyan-300/25 to-violet-400/25 text-cyan-200 shadow-lg shadow-cyan-950/30 transition duration-500 group-hover:rotate-6 group-hover:scale-110">
+                          {repo.fork ? <GitFork size={24} /> : <Code2 size={24} />}
+                        </span>
+                        {repoView === "grid" ? <Eye className="text-slate-500 transition group-hover:text-cyan-200" size={18} /> : null}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="mt-4 text-xs font-black uppercase tracking-[0.18em] text-cyan-300 sm:mt-0">@{repo.owner?.login || "iir20"}{repo.fork ? " · Fork" : ""}{repo.archived ? " · Archived" : ""}</p>
+                        <h3 className="mt-1 break-words text-xl font-black text-white transition group-hover:text-cyan-100">{repo.name}</h3>
+                        <p className={`mt-2 leading-6 text-slate-400 ${repoView === "grid" ? "line-clamp-3 min-h-[4.5rem]" : "line-clamp-2"}`}>
+                          {repo.description || "Public project repository — open for details, code and project history."}
+                        </p>
+                        {repo.topics?.length ? (
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            {repo.topics.slice(0, 4).map((topic) => <span key={topic} className="rounded-full bg-cyan-300/10 px-2.5 py-1 text-[11px] font-bold text-cyan-200">#{topic}</span>)}
+                          </div>
+                        ) : null}
+                        <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-300">
+                          {repo.language ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5">
+                              <span className="h-2.5 w-2.5 rounded-full" style={{ background: languageColour(repo.language) }} /> {repo.language}
+                            </span>
+                          ) : null}
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.07] px-3 py-1.5"><Star size={13} className="text-amber-300" /> {repo.stargazers_count || 0}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.07] px-3 py-1.5"><GitFork size={13} className="text-emerald-300" /> {repo.forks_count || 0}</span>
+                          <span className="rounded-full bg-white/[0.07] px-3 py-1.5">Updated {new Date(repo.pushed_at).toLocaleDateString("en-GB")}</span>
+                        </div>
+                      </div>
+                      <div className={`mt-5 flex shrink-0 flex-wrap gap-2 ${repoView === "list" ? "sm:mt-0 sm:flex-col" : ""}`}>
+                        <button type="button" onClick={(event) => { event.stopPropagation(); setSelectedRepo(repo); }} className="rounded-full bg-white px-4 py-2 text-sm font-black text-slate-950 transition hover:bg-cyan-200">Details</button>
+                        <a href={repo.html_url} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()} className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-sm font-black text-white transition hover:border-cyan-300 hover:text-cyan-200">GitHub <ExternalLink size={14} /></a>
+                        {repo.homepage ? <a href={repo.homepage} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()} className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/40 px-4 py-2 text-sm font-black text-emerald-200 transition hover:bg-emerald-300/10">Live <ExternalLink size={14} /></a> : null}
+                      </div>
+                    </motion.article>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            ) : (
+              <div className="mt-8 rounded-[1.6rem] border border-dashed border-white/20 bg-white/[0.04] p-10 text-center">
+                <Box className="mx-auto text-cyan-300" size={36} />
+                <h3 className="mt-4 text-2xl font-black text-white">No project matches that filter</h3>
+                <p className="mt-2 text-slate-400">Try another search, account or language.</p>
+                <button type="button" onClick={() => { setRepoSearch(""); setRepoAccount("all"); setRepoLanguage("all"); }} className="mt-5 rounded-full bg-cyan-300 px-5 py-2.5 font-black text-slate-950">Clear filters</button>
+              </div>
+            )}
+
+            {filteredRepos.length > 12 ? (
+              <div className="mt-10 text-center">
+                <button type="button" onClick={() => setShowAllRepos((value) => !value)} className="shine-button rounded-full bg-gradient-to-r from-cyan-300 to-emerald-300 px-7 py-3.5 font-black text-slate-950 shadow-2xl shadow-cyan-950/40 transition hover:scale-[1.03]">
+                  {showAllRepos ? "Show fewer projects" : `Show all ${filteredRepos.length} projects`}
+                </button>
+              </div>
+            ) : null}
           </div>
         </section>
 
@@ -672,9 +1046,60 @@ export default function App() {
         ) : null}
       </AnimatePresence>
 
-      <footer className="relative z-10 border-t border-white/10 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-sm text-slate-400">
-          <p>© {year} Ismail Ibna Ratul. Built with React, Vite and Tailwind CSS.</p>
+      <AnimatePresence>
+        {selectedRepo ? (
+          <motion.div className="fixed inset-0 z-[95] grid place-items-center overflow-y-auto bg-slate-950/92 p-4 backdrop-blur-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedRepo(null)}>
+            <motion.article initial={{ opacity: 0, y: 36, rotateX: -10, scale: 0.96 }} animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.97 }} transition={{ type: "spring", stiffness: 170, damping: 22 }} className="w-full max-w-2xl overflow-hidden rounded-[2rem] border border-cyan-300/25 bg-[#070b1d] shadow-2xl shadow-cyan-950/50" onClick={(event) => event.stopPropagation()}>
+              <div className="relative overflow-hidden bg-[radial-gradient(circle_at_20%_0%,rgba(34,211,238,0.42),transparent_42%),radial-gradient(circle_at_90%_20%,rgba(168,85,247,0.4),transparent_44%),linear-gradient(135deg,#0b1024,#111827)] p-7 sm:p-9">
+                <div className="pointer-events-none absolute -right-4 top-2 select-none text-8xl font-black text-white/[0.06]">3D</div>
+                <p className="relative text-xs font-black uppercase tracking-[0.24em] text-cyan-200">@{selectedRepo.owner?.login || "iir20"} · Public repository</p>
+                <h3 className="relative mt-3 break-words text-3xl font-black text-white sm:text-5xl">{selectedRepo.name}</h3>
+                <p className="relative mt-4 max-w-xl leading-7 text-slate-300">{selectedRepo.description || "Public project repository — explore the code, commits and project history on GitHub."}</p>
+              </div>
+              <div className="p-7 sm:p-9">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {[
+                    [selectedRepo.language || "—", "Language"],
+                    [selectedRepo.stargazers_count || 0, "Stars"],
+                    [selectedRepo.forks_count || 0, "Forks"],
+                    [selectedRepo.open_issues_count || 0, "Open issues"],
+                  ].map(([value, label]) => (
+                    <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.05] p-4 text-center">
+                      <p className="break-words font-black text-white">{value}</p>
+                      <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">{label}</p>
+                    </div>
+                  ))}
+                </div>
+                <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
+                  <div className="rounded-2xl bg-white/[0.04] p-4"><dt className="font-bold text-slate-500">Last updated</dt><dd className="mt-1 font-black text-white">{new Date(selectedRepo.pushed_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</dd></div>
+                  <div className="rounded-2xl bg-white/[0.04] p-4"><dt className="font-bold text-slate-500">Repository size</dt><dd className="mt-1 font-black text-white">{selectedRepo.size ? `${(selectedRepo.size / 1024).toFixed(1)} MB` : "—"}</dd></div>
+                </dl>
+                {selectedRepo.topics?.length ? (
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {selectedRepo.topics.map((topic) => <span key={topic} className="rounded-full bg-cyan-300/10 px-3 py-1.5 text-xs font-bold text-cyan-200">#{topic}</span>)}
+                  </div>
+                ) : null}
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <a href={selectedRepo.html_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-cyan-300 px-5 py-3 font-black text-slate-950 hover:bg-cyan-200"><Github size={18} /> Open GitHub</a>
+                  {selectedRepo.homepage ? <a href={selectedRepo.homepage} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-emerald-300/40 px-5 py-3 font-black text-emerald-200 hover:bg-emerald-300/10">Open live site <ExternalLink size={16} /></a> : null}
+                  <button type="button" onClick={() => setSelectedRepo(null)} className="rounded-full border border-white/20 px-5 py-3 font-black text-white hover:bg-white/10">Close</button>
+                </div>
+              </div>
+            </motion.article>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      <footer className="relative z-10 overflow-hidden border-t border-white/10 bg-[linear-gradient(135deg,rgba(29,78,216,0.72),rgba(5,8,22,0.98)_58%)] px-4 pb-8 pt-14 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <p className="select-none overflow-hidden whitespace-nowrap text-[18vw] font-black uppercase leading-[0.74] tracking-[-0.08em] text-white" aria-hidden="true">RATUL</p>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6 text-sm text-slate-300">
+            <p>© {year} Ismail Ibna Ratul · Savar, Dhaka · {localTime} BST</p>
+            <p className="font-semibold text-cyan-200">Open to graphic, packaging & digital design opportunities</p>
+          </div>
+        </div>
+        <div className="mx-auto mt-5 flex max-w-7xl flex-wrap items-center justify-between gap-4 text-sm text-slate-400">
+          <p>Built with React, Vite and Tailwind CSS.</p>
           <div className="flex gap-5">
             <a href={links.linkedin} target="_blank" rel="noreferrer" className="hover:text-cyan-300">
               LinkedIn
